@@ -756,6 +756,8 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
   const SMOOTHING = 14;
   const SNAP = true;
   const JUMP_SECONDS = 1;
+  const TWINKLE = 0.7;
+  const WINDOW_SPEED = 1.6;
   const DETAIL = 1.5;
   const COLS = Math.round(64 * DETAIL);
   const ROWS = Math.round(36 * DETAIL);
@@ -782,6 +784,19 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
     for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) if (x * x + y * y <= R * R + R * 0.6) set(x0 + x, y0 + y, c);
   };
   const ground = () => { fill(0, 31, COLS, 1, 0); fill(0, 32, COLS, 3, 1); };
+  function lamp(t, x, y, w, h, seed) {
+    const step = Math.floor(t * WINDOW_SPEED + (seed * 0.37) % 1);
+    const noise = Math.abs(Math.sin(seed * 12.9898 + step * 78.233) * 43758.5453) % 1;
+    if (noise < 0.72) fill(x, y, w, h, 0);
+  }
+  function cloud(t, x, y, speed = 1) {
+    const cx = (x + t * speed) % 76 - 8;
+    fill(cx + 2, y, 5, 1, 1); fill(cx, y + 1, 10, 2, 1);
+  }
+  function roll(d) {
+    d.a = Math.random() < d.density ? (Math.random() < 0.05 ? 0.32 : 0.07 + Math.random() * 0.08) : 0;
+    return d;
+  }
 
   const BODY = ["..kkk..", ".k111k.", ".k111k.", "..kkk..", ".k333k.", "k33333k", "k33333k", "k.333.k", ".k333k.", "..kkk.."];
   const STAND = ["..k.k..", "..k.k..", ".kk.kk."];
@@ -829,13 +844,14 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
       points: ["Find answers in drawings and specs", "Track approvals before work starts", "Turn site notes into daily reports"],
       draw(t) {
         ground();
+        cloud(t, 52, 8);
         box(9, 4, 5, 27, 2);
         for (let y = 7; y < 29; y += 4) line(10, y, 12, y + 2, 0);
         box(4, 3, 44, 3, 3); fill(4, 6, 5, 3, 0);
         const drop = 15 + Math.round(Math.sin(t * 1.4) * 4);
         line(25, 6, 25, drop, 0); box(22, drop, 7, 4, 3);
         box(32, 15, 27, 17, 2);
-        for (let y = 18; y < 28; y += 5) for (let x = 35; x < 56; x += 6) fill(x, y, 3, 2, 0);
+        for (let y = 18; y < 28; y += 5) for (let x = 35; x < 56; x += 6) lamp(t, x, y, 3, 2, x * 7 + y);
         person(t, 16, { hat: "helmet", prop: "tool", walk: 6 });
         person(t, 58, { hat: "helmet", prop: "clip", flip: true });
       } },
@@ -844,14 +860,17 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
       points: ["Prepare intake paperwork", "Send referrals to the right team", "Summarise records before appointments"],
       draw(t) {
         ground();
+        cloud(t, 50, 5, 0.8);
         box(8, 13, 17, 19, 1); box(39, 13, 17, 19, 1); box(23, 6, 18, 26, 2);
-        for (let y = 16; y < 28; y += 5) for (const x of [11, 17, 43, 49]) fill(x, y, 3, 3, 0);
-        for (let y = 16; y < 24; y += 5) for (const x of [26, 31, 36]) fill(x, y, 2, 3, 0);
+        for (let y = 16; y < 28; y += 5) for (const x of [11, 17, 43, 49]) lamp(t, x, y, 3, 3, x * 7 + y);
+        for (let y = 16; y < 24; y += 5) for (const x of [26, 31, 36]) lamp(t, x, y, 2, 3, x * 7 + y);
         const c = Math.sin(t * 4) > 0 ? 0 : 3;
         fill(31, 8, 2, 6, c); fill(29, 10, 6, 2, c);
         box(28, 25, 8, 7, 3);
         person(t, 1, { hat: "nurse", prop: "clip" });
-        person(t, 55, { walk: 3, speed: 0.4 });
+        const van = 56 + (t * 3) % 14;
+        box(van, 26, 8, 4, 1); fill(van + 3, 27, 2, 2, 3);
+        fill(van + 1, 30, 2, 1, 0); fill(van + 5, 30, 2, 1, 0);
         person(t, 18, { hat: "nurse", walk: 6, speed: 0.35 });
       } },
     { name: "Finance", color: "#3b98d4",
@@ -859,11 +878,14 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
       points: ["Match transactions every day", "Explain changes in the numbers", "Draft the monthly report"],
       draw(t) {
         ground();
+        cloud(t, 48, 3);
         for (let r = 0; r < 8; r++) fill(30 - r * 3, 4 + r, 4 + r * 6, 1, 2);
         disc(31.5, 8, 2, Math.sin(t * 3) > 0.5 ? 3 : 1);
         fill(7, 12, 50, 2, 0);
         for (let x = 11; x < 52; x += 9) { fill(x, 14, 5, 13, 1); fill(x + 1, 14, 1, 13, 2); }
         fill(9, 27, 46, 1, 0); fill(8, 28, 48, 2, 2); fill(6, 30, 52, 1, 0);
+        [[12, 0], [30, 2.1], [48, 4.2]].forEach(([x, phase]) =>
+          fill(x + 1, 19 + Math.sin(t * 1.5 + phase) * 6, 2, 2, 0));
         person(t, 1, { prop: "case", walk: 4 });
         person(t, 58, { prop: "case", flip: true });
       } },
@@ -872,6 +894,7 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
       points: ["Compare clauses with your standards", "Flag risky terms before signing", "Answer policy questions with sources"],
       draw(t) {
         ground();
+        cloud(t, 62, 1, 0.7);
         for (let r = 0; r < 4; r++) fill(25 - r * 4, 27 + r, 14 + r * 8, 1, 3);
         fill(31, 5, 2, 22, 0); disc(31.5, 4, 2, 3);
         const tilt = Math.sin(t * 1.3) * 3;
@@ -906,6 +929,7 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
       points: ["Sort delivery problems", "Answer order status questions", "Replan routes around delays"],
       draw(t) {
         ground();
+        cloud(t, 6, 2, 2); cloud(t, 54, 5, 3);
         const b = Math.sin(t * 9) > 0.6 ? 1 : 0;
         box(7, 8 + b, 36, 19, 1);
         for (let i = 0; i < 9; i++) fill(43, 14 + i + b, Math.min(8 + i, 13), 1, 2);
@@ -924,6 +948,7 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
       points: ["Handle returns by your policy", "Write product descriptions", "Warn before items run out"],
       draw(t) {
         ground();
+        cloud(t, 60, 1);
         box(11, 13, 42, 19, 1);
         box(10, 5, 44, 6, 3);
         for (let x = 14; x < 50; x += 5) fill(x, 7, 2, 2, Math.floor(t * 3 + x) % 3 ? 1 : 0);
@@ -939,6 +964,7 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
       points: ["Prepare compliance documents", "Schedule crews from work orders", "Update customers during outages"],
       draw(t) {
         ground();
+        cloud(t, 8, 6, 1.4); cloud(t, 52, 3);
         box(5, 24, 12, 8, 1); for (let r = 0; r < 4; r++) fill(10 - r * 2, 20 + r, 2 + r * 4, 1, 3);
         fill(9, 27, 3, 5, 0);
         for (const [x, y, len, speed] of [[30, 11, 10, 1.6], [50, 18, 7, 2.3]]) {
@@ -1130,9 +1156,9 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
       ox = (sr.left - cr.left) + (sr.width - COLS * cell) / 2;
       oy = (sr.top - cr.top) + (sr.height - ROWS * cell) / 2;
       dust = [];
-      for (let y = 0; y < H; y += cell) for (let x = 0; x < W; x += cell) {
-        const density = Math.pow(x / W, 3) * 0.8 + 0.015;
-        if (Math.random() < density) dust.push({ x, y, p: Math.random() * 7, a: 0.07 + Math.random() * 0.08 });
+      for (let y = (oy % cell) - cell; y < H; y += cell) for (let x = (ox % cell) - cell; x < W; x += cell) {
+        const density = Math.pow(clamp(x / W), 3) * 0.75 + 0.02;
+        dust.push(roll({ x, y, density }));
       }
       pair = rest = null;
     }
@@ -1172,7 +1198,9 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
       const ca = rgbOf(A.color), cb = rgbOf(B.color);
       ctx.fillStyle = toRgb(ca.map((c, i) => lerp(c, cb[i], k)));
       for (const d of dust) {
-        ctx.globalAlpha = d.a * (reduceMotion ? 1 : 0.75 + 0.25 * Math.sin(now / 700 + d.p));
+        if (!reduceMotion && Math.random() < TWINKLE * dt) roll(d);
+        if (!d.a) continue;
+        ctx.globalAlpha = d.a;
         ctx.fillRect(d.x, d.y, size, size);
       }
 
