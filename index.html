@@ -3,10 +3,13 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#fafafa">
     <meta name="description" content="Connect your data. Understand your business. Get answers you can trust. DataToInsights powers reliable AI-driven analytics and automation.">
     <title>DataToInsights — Turn business data into intelligent decisions</title>
     <link rel="icon" href="assets/logo-dark.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <script src="assets/vendor/gsap.min.js" defer></script>
     <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
@@ -62,60 +65,146 @@
 
     <main id="main">
       <section class="landing-hero" id="top" aria-labelledby="landing-title">
-        <div class="hero-glow" aria-hidden="true"></div>
-        <div class="landing-grid">
-          <div class="landing-copy">
-            <h1 id="landing-title">AI brain<br><span>for your business</span></h1>
-            <p class="landing-body">Every source connected. Every number checked. Every answer in simple English.</p>
+        <div class="wrap hero-inner">
+          <div class="hero-center">
+            <div class="hero-kicker">For operations teams without a data team</div>
+            <h1 id="landing-title">The AI analyst that <span>shows its work.</span></h1>
+            <p class="landing-body">Scroll to watch raw tables become decisions.</p>
             <div class="landing-actions">
               <a class="landing-cta" href="https://app.datatoinsights.ai/login">See it on your data <span aria-hidden="true">→</span></a>
-              <a class="landing-cta landing-cta--ghost" href="#watch">See how it works <span aria-hidden="true">↓</span></a>
+              <a class="landing-cta landing-cta--ghost" href="#s-ask">Ask a question <span aria-hidden="true">↓</span></a>
             </div>
           </div>
-          <div class="hero-stage">
-            <div class="hero-dots" aria-hidden="true"></div>
-            <div class="hero-shot">
-              <img src="assets/screens/hero-full.webp" alt="Charts and Insights screen of the DataToInsights workspace with sidebar" width="1916" height="901" loading="eager" decoding="async">
+
+          <!-- Sparse 3D Perspective table grid -->
+          <div class="hero-table-stage" aria-hidden="true">
+            <div class="hero-perspective">
+              <div class="hero-cells" id="hero-cells"></div>
             </div>
           </div>
+
+          <div class="hero-trusted">
+            <span class="hero-trusted-title">Trusted by</span>
+            <div class="hero-trusted-logos">
+              <div class="hero-trusted-item">
+                <img class="hero-trusted-logo" src="assets/testimonials/csi.png" alt="Collateral Specialists Inc.">
+                <span class="hero-trusted-name">Collateral Specialists Inc.</span>
+              </div>
+              <div class="hero-trusted-item">
+                <img class="hero-trusted-logo" src="assets/testimonials/procaps.svg" alt="ProCaps Laboratories">
+                <span class="hero-trusted-name">ProCaps Laboratories</span>
+              </div>
+              <div class="hero-trusted-item">
+                <img class="hero-trusted-logo hero-trusted-logo--dark" src="assets/testimonials/roxbev.png" alt="ROX Bev">
+                <span class="hero-trusted-name">ROX Bev</span>
+              </div>
+              <div class="hero-trusted-item">
+                <img class="hero-trusted-logo hero-trusted-logo--dark" src="assets/testimonials/paradym.webp" alt="Paradym Data">
+                <span class="hero-trusted-name">Paradym Data</span>
+              </div>
+              <div class="hero-trusted-item">
+                <img class="hero-trusted-logo" src="assets/testimonials/berkeley.svg" alt="UC Berkeley">
+                <span class="hero-trusted-name">UC Berkeley</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ONE STORY: CONNECT → PREPARE → CLEAN → ASK → ACT -->
+      <section class="ds-section ds-story" id="s-story" aria-labelledby="ds-story-title">
+        <div class="ds-pin">
+          <div class="wrap ds-wrap">
+            <div class="ds-head">
+              <div class="ds-head-copy">
+                <div class="ds-kicker" id="ds-story-kicker" style="--ds-c:var(--orange)">01 Connect</div>
+                <h2 id="ds-story-title">Every table, mapped.</h2>
+              </div>
+              <div class="ds-phases" id="ds-story-tabs" role="tablist" aria-label="Story phases"></div>
+            </div>
+            <div class="ds-stage-outer" id="ds-story-outer">
+              <div class="ds-stage" id="ds-story-stage"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INDUSTRY: REPORTING, DATA ENGINEERING, ANALYTICS -->
+      <section class="ds-redef" id="s-industry" aria-labelledby="ds-redef-title">
+        <div class="wrap ds-redef-wrap">
+          <div class="ds-redef-head">
+            <div class="ds-head-copy">
+              <div class="ds-kicker" style="--ds-c:var(--orange)">The industry, redefined</div>
+              <h2 id="ds-redef-title">Three jobs, rebuilt around AI.</h2>
+            </div>
+            <div class="ds-redef-tabs" id="ds-redef-tabs" role="tablist" aria-label="Disciplines"></div>
+          </div>
+          <div class="ds-redef-panel" id="ds-redef-panel" role="tabpanel"></div>
         </div>
       </section>
 
       <section class="logo-strip" aria-label="Plays nice with your whole stack">
         <div class="logo-marquee logo-marquee--ltr">
           <div class="logo-marquee-track">
-            <div class="logo-marquee-group"><span class="logo-pill"><img src="assets/integrations/snowflake.png" alt="Snowflake" loading="lazy" width="28" height="28"><b>Snowflake</b></span><span class="logo-pill"><img src="assets/integrations/postgresql.png" alt="PostgreSQL" loading="lazy" width="28" height="28"><b>PostgreSQL</b></span><span class="logo-pill"><img src="assets/integrations/mysql.png" alt="MySQL" loading="lazy" width="28" height="28"><b>MySQL</b></span><span class="logo-pill"><img src="assets/integrations/databricks.png" alt="Databricks" loading="lazy" width="28" height="28"><b>Databricks</b></span><span class="logo-pill"><img src="assets/integrations/salesforce.png" alt="Salesforce" loading="lazy" width="28" height="28"><b>Salesforce</b></span></div>
-            <div class="logo-marquee-group" aria-hidden="true"><span class="logo-pill"><img src="assets/integrations/snowflake.png" alt="" loading="lazy" width="28" height="28"><b>Snowflake</b></span><span class="logo-pill"><img src="assets/integrations/postgresql.png" alt="" loading="lazy" width="28" height="28"><b>PostgreSQL</b></span><span class="logo-pill"><img src="assets/integrations/mysql.png" alt="" loading="lazy" width="28" height="28"><b>MySQL</b></span><span class="logo-pill"><img src="assets/integrations/databricks.png" alt="" loading="lazy" width="28" height="28"><b>Databricks</b></span><span class="logo-pill"><img src="assets/integrations/salesforce.png" alt="" loading="lazy" width="28" height="28"><b>Salesforce</b></span></div>
+            <div class="logo-marquee-group"><span class="logo-pill"><img src="assets/integrations/salesforce.png" alt="Salesforce" loading="lazy" width="28" height="28"><b>Salesforce</b></span><span class="logo-pill"><img src="assets/integrations/snowflake.png" alt="Snowflake" loading="lazy" width="28" height="28"><b>Snowflake</b></span><span class="logo-pill"><img src="assets/integrations/postgresql.png" alt="PostgreSQL" loading="lazy" width="28" height="28"><b>PostgreSQL</b></span><span class="logo-pill"><img src="assets/integrations/mysql.png" alt="MySQL" loading="lazy" width="28" height="28"><b>MySQL</b></span><span class="logo-pill"><img src="assets/integrations/databricks.png" alt="Databricks" loading="lazy" width="28" height="28"><b>Databricks</b></span></div>
+            <div class="logo-marquee-group" aria-hidden="true"><span class="logo-pill"><img src="assets/integrations/salesforce.png" alt="" loading="lazy" width="28" height="28"><b>Salesforce</b></span><span class="logo-pill"><img src="assets/integrations/snowflake.png" alt="" loading="lazy" width="28" height="28"><b>Snowflake</b></span><span class="logo-pill"><img src="assets/integrations/postgresql.png" alt="" loading="lazy" width="28" height="28"><b>PostgreSQL</b></span><span class="logo-pill"><img src="assets/integrations/mysql.png" alt="" loading="lazy" width="28" height="28"><b>MySQL</b></span><span class="logo-pill"><img src="assets/integrations/databricks.png" alt="" loading="lazy" width="28" height="28"><b>Databricks</b></span></div>
           </div>
         </div>
         <div class="logo-marquee logo-marquee--rtl">
           <div class="logo-marquee-track">
-            <div class="logo-marquee-group"><span class="logo-pill"><img src="assets/integrations/ms-sql-server.png" alt="MS SQL Server" loading="lazy" width="28" height="28"><b>MS SQL Server</b></span><span class="logo-pill"><img src="assets/integrations/csv.png" alt="CSV" loading="lazy" width="28" height="28"><b>CSV</b></span><span class="logo-pill"><img src="assets/integrations/excel.png" alt="Excel" loading="lazy" width="28" height="28"><b>Excel</b></span><span class="logo-pill"><img src="assets/integrations/notion.png" alt="Notion" loading="lazy" width="28" height="28"><b>Notion</b></span><span class="logo-pill"><img src="assets/integrations/sharepoint.png" alt="SharePoint" loading="lazy" width="28" height="28"><b>SharePoint</b></span></div>
-            <div class="logo-marquee-group" aria-hidden="true"><span class="logo-pill"><img src="assets/integrations/ms-sql-server.png" alt="" loading="lazy" width="28" height="28"><b>MS SQL Server</b></span><span class="logo-pill"><img src="assets/integrations/csv.png" alt="" loading="lazy" width="28" height="28"><b>CSV</b></span><span class="logo-pill"><img src="assets/integrations/excel.png" alt="" loading="lazy" width="28" height="28"><b>Excel</b></span><span class="logo-pill"><img src="assets/integrations/notion.png" alt="" loading="lazy" width="28" height="28"><b>Notion</b></span><span class="logo-pill"><img src="assets/integrations/sharepoint.png" alt="" loading="lazy" width="28" height="28"><b>SharePoint</b></span></div>
+            <div class="logo-marquee-group"><span class="logo-pill"><img src="assets/integrations/excel.png" alt="Excel" loading="lazy" width="28" height="28"><b>Excel</b></span><span class="logo-pill"><img src="assets/integrations/notion.png" alt="Notion" loading="lazy" width="28" height="28"><b>Notion</b></span><span class="logo-pill"><img src="assets/integrations/sharepoint.png" alt="SharePoint" loading="lazy" width="28" height="28"><b>SharePoint</b></span><span class="logo-pill"><img src="assets/integrations/ms-sql-server.png" alt="MS SQL Server" loading="lazy" width="28" height="28"><b>MS SQL Server</b></span><span class="logo-pill"><img src="assets/integrations/csv.png" alt="CSV" loading="lazy" width="28" height="28"><b>CSV</b></span></div>
+            <div class="logo-marquee-group" aria-hidden="true"><span class="logo-pill"><img src="assets/integrations/excel.png" alt="" loading="lazy" width="28" height="28"><b>Excel</b></span><span class="logo-pill"><img src="assets/integrations/notion.png" alt="" loading="lazy" width="28" height="28"><b>Notion</b></span><span class="logo-pill"><img src="assets/integrations/sharepoint.png" alt="" loading="lazy" width="28" height="28"><b>SharePoint</b></span><span class="logo-pill"><img src="assets/integrations/ms-sql-server.png" alt="" loading="lazy" width="28" height="28"><b>MS SQL Server</b></span><span class="logo-pill"><img src="assets/integrations/csv.png" alt="" loading="lazy" width="28" height="28"><b>CSV</b></span></div>
           </div>
         </div>
       </section>
 
-      <section class="fd-section" id="watch" aria-labelledby="fl-title">
-        <div class="wrap fd-wrap">
-          <div class="fd-head reveal">
-            <h2 id="fl-title">Scattered sources.<br><span>One trusted answer.</span></h2>
-            <p>Your data lives in ten places. DataToInsights pulls it together, checks it, and lets anyone ask it anything.</p>
+      <!-- 05 ASK -->
+      <section class="ds-ask" id="s-ask" aria-labelledby="ds-ask-title">
+        <div class="wrap ds-ask-wrap" id="ds-ask-root">
+          <div class="ds-ask-head">
+            <div class="ds-kicker" style="--ds-c:var(--ds-amber)">Ask anything</div>
+            <h2 id="ds-ask-title">Watch it think.</h2>
           </div>
-          <div class="fd-diagram reveal" role="img" aria-label="Six data sources flow into the DataToInsights brain (Understanding, Semantic, Integration, Agentic), which produces checked SQL, a clear chart and the next step.">
-            <svg class="fd-lines" aria-hidden="true"></svg>
-            <div class="fd-col fd-src"><p class="fd-lbl">Your sources</p><div class="fd-list"><div class="fd-pill"><img src="assets/integrations/postgresql.png" alt="" width="24" height="24"><span>PostgreSQL</span><i aria-hidden="true"></i></div><div class="fd-pill"><img src="assets/integrations/snowflake.png" alt="" width="24" height="24"><span>Snowflake</span><i aria-hidden="true"></i></div><div class="fd-pill"><img src="assets/integrations/salesforce.png" alt="" width="24" height="24"><span>Salesforce</span><i aria-hidden="true"></i></div><div class="fd-pill"><img src="assets/integrations/databricks.png" alt="" width="24" height="24"><span>Databricks</span><i aria-hidden="true"></i></div><div class="fd-pill"><img src="assets/integrations/excel.png" alt="" width="24" height="24"><span>Excel</span><i aria-hidden="true"></i></div><div class="fd-pill"><img src="assets/integrations/notion.png" alt="" width="24" height="24"><span>Notion</span><i aria-hidden="true"></i></div></div></div>
-            <div class="fd-col fd-mid"><p class="fd-lbl">The AI brain</p><div class="fd-brain"><div class="fd-brain-h"><img src="assets/logo-mark.svg" alt="" width="26" height="20"><span>DataToInsights</span></div><div class="fd-row"><div><b>Understanding</b><span>Reads intent, entities and time frame</span></div><em>01</em></div><div class="fd-row"><div><b>Semantic</b><span>Maps your words to certified business terms</span></div><em>02</em></div><div class="fd-row"><div><b>Integration</b><span>Queries 100+ sources where they live</span></div><em>03</em></div><div class="fd-row"><div><b>Agentic</b><span>Checks the result, writes the summary, acts</span></div><em>04</em></div></div></div>
-            <div class="fd-col fd-ans"><p class="fd-lbl">Answers</p><div class="fd-list">
-              <div class="fd-card"><b>Checked SQL</b><code>SELECT region, SUM(revenue)<br>FROM gold.orders GROUP BY 1</code></div>
-              <div class="fd-card"><b>A clear chart</b><div class="fd-bars" aria-hidden="true"><i></i><i></i><i></i><i class="m"></i><i class="m"></i><i class="hot"></i></div></div>
-              <div class="fd-card"><b>The next step</b><div class="fd-next"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><p>Notify the West region owner</p></div></div>
-            </div></div>
-          </div>
-          <div class="fd-points reveal">
-            <div><b>Anyone can ask.</b><p>No SQL. No ticket queue.</p></div>
-            <div><b>Every answer, traced.</b><p>Back to the table it came from.</p></div>
-            <div><b>Always fresh.</b><p>Live sync, not last month's export.</p></div>
+          <div class="ds-ask-picks" id="ds-ask-picks"></div>
+          <div class="dti-chat-shell">
+            <div class="dti-chat-split">
+              <div class="dti-chat-pane">
+                <div class="dti-user-bubble">
+                  <div class="ds-ask-q" id="ds-ask-q"></div>
+                </div>
+                <div class="ds-ask-grid" id="ds-ask-grid"></div>
+                <div class="ds-ask-ans" id="ds-ask-ans"></div>
+                <div class="dti-composer">
+                  <div class="dti-composer-top">
+                    <input type="text" class="dti-composer-input" id="ds-ask-input" placeholder="Ask a question or type / for commands..." aria-label="Ask a question" />
+                  </div>
+                  <div class="dti-composer-bar">
+                    <div class="dti-composer-chips" aria-hidden="true">
+                      <span class="dti-attach-btn" title="Attach file">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                      </span>
+                      <span class="dti-chip">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                        Warehouse · Silver
+                      </span>
+                      <span class="dti-chip">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z"/></svg>
+                        Default
+                      </span>
+                      <span class="dti-chip dti-chip--action">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fa7315" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+                        Action
+                      </span>
+                    </div>
+                    <button type="button" class="ds-ask-btn dti-send-btn" id="ds-ask-rerun">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+                      <span>Send</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <aside class="dti-side-pane" id="ds-ask-side" aria-label="AI Generated Charts"></aside>
+            </div>
           </div>
         </div>
       </section>
@@ -127,72 +216,7 @@
         </div>
       </section>
 
-      <!-- <div class="fx-story fo" id="fx-story">
-        <div class="fo-grid">
-          <aside class="fo-side" aria-label="Feature details">
-            <div class="fo-sticky"><div class="fo-texts">
-            <div class="fo-text is-on" data-i="0" aria-hidden="false"><div class="fx-meta"><span class="fx-num">01</span><span class="fx-tag">Connect</span></div><h3>Connect once and stay in sync.</h3><p>Link a database, then let scheduled syncs keep it fresh.</p><ul><li>Guided wizard with a one-click connection test</li><li>Credentials encrypted, access read-only</li><li>Daily or monthly, full or incremental refresh</li></ul><a class="fx-link" href="#integrations">See supported sources <span aria-hidden="true">→</span></a></div>
-            <div class="fo-text" data-i="1" aria-hidden="true"><div class="fx-meta"><span class="fx-num">02</span><span class="fx-tag">Chat</span></div><h3>Ask in your simple language and see the SQL.</h3><p>Type a question and get an answer, a chart and the exact query behind it.</p><ul><li>Understands your tables, glossary and saved questions</li><li>Read-only, validated SQL you can check</li><li>Thumbs up or down feed the review queue</li></ul><a class="fx-link" href="https://app.datatoinsights.ai/login/" target="_blank" rel="noopener">Ask your first question <span aria-hidden="true">→</span></a></div>
-            <div class="fo-text" data-i="2" aria-hidden="true"><div class="fx-meta"><span class="fx-num">03</span><span class="fx-tag">Dashboard</span></div><h3>Your key numbers, the moment you log in.</h3><p>KPI tiles and charts refresh from live queries, each with a one-line summary.</p><ul><li>Bar, line, histogram, donut, KPI and table widgets</li><li>Cached results with a refreshed-at time</li><li>Total, peak and median under every chart</li></ul><a class="fx-link" href="#watch">Watch it work <span aria-hidden="true">→</span></a></div>
-            <div class="fo-text" data-i="3" aria-hidden="true"><div class="fx-meta"><span class="fx-num">04</span><span class="fx-tag">Reports</span></div><h3>Share results managers can trust.</h3><p>Build reports from widgets, filter them once and export.</p><ul><li>Global filters re-run every widget</li><li>Export to PDF or image, copy or print</li><li>Private, shared or public link, always labelled</li></ul><a class="fx-link" href="#watch">Browse reports <span aria-hidden="true">→</span></a></div>
-            <div class="fo-text" data-i="4" aria-hidden="true"><div class="fx-meta"><span class="fx-num">05</span><span class="fx-tag">Data Explorer</span></div><h3>See and trust your raw data.</h3><p>Browse every table and run read-only SQL without leaving the page.</p><ul><li>Searchable tables with a Raw and Clean toggle</li><li>SQL editor with format, clear and run</li><li>Server-side paging keeps big tables fast</li></ul><a class="fx-link" href="#watch">Try a sample query <span aria-hidden="true">→</span></a></div>
-            <div class="fo-text" data-i="5" aria-hidden="true"><div class="fx-meta"><span class="fx-num">06</span><span class="fx-tag">Stats & Lineage</span></div><h3>See where every number comes from.</h3><p>Trace any figure back through the Source, Bronze, Silver and Gold layers.</p><ul><li>Tables, jobs and metrics drawn as one graph</li><li>Direction and depth controls, zoom and minimap</li><li>Large schemas are grouped, so thousands of nodes do not appear at once</li></ul><a class="fx-link" href="#watch">Follow a number <span aria-hidden="true">→</span></a></div>
-            <div class="fo-text" data-i="6" aria-hidden="true"><div class="fx-meta"><span class="fx-num">07</span><span class="fx-tag">Charts & Insights</span></div><h3>Value on day one, no setup.</h3><p>Metrics and findings appear after the first sync, ranked by impact.</p><ul><li>Row counts, null rates and top values per table</li><li>Findings ranked by priority and impact</li><li>Plain-language wording, each recommendation shown once</li></ul><a class="fx-link" href="#watch">See an insight <span aria-hidden="true">→</span></a></div>
-            <div class="fo-text" data-i="7" aria-hidden="true"><div class="fx-meta"><span class="fx-num">08</span><span class="fx-tag">Data Quality</span></div><h3>Catch bad data before it spreads.</h3><p>Rules scan every table and give each one a clear score.</p><ul><li>Nulls, duplicates, placeholders, invalid dates and key clashes</li><li>PII hits flagged as high severity</li><li>Scores come from a sample, and say so</li></ul><a class="fx-link" href="#platform">See the guardrails <span aria-hidden="true">→</span></a></div>
-            <div class="fo-text" data-i="8" aria-hidden="true"><div class="fx-meta"><span class="fx-num">09</span><span class="fx-tag">Metadata</span></div><h3>Teach the platform your language.</h3><p>A glossary and catalog make search and AI answers accurate.</p><ul><li>Terms, definitions and synonyms</li><li>A library of validated question-and-SQL pairs</li><li>Catalog search across tables and columns</li></ul><a class="fx-link" href="#watch">See how it helps Chat <span aria-hidden="true">→</span></a></div>
-            <div class="fo-text" data-i="9" aria-hidden="true"><div class="fx-meta"><span class="fx-num">10</span><span class="fx-tag">Actions</span></div><h3>Let analyses run themselves.</h3><p>Turn a saved analysis into a schedule and get told when it is ready.</p><ul><li>Pre-built templates with confidence scores</li><li>Frequency, hour and minute, with a cron preview</li><li>Every run recorded in a log</li></ul><a class="fx-link" href="https://www.datatoinsights.ai/start-free-trial" target="_blank" rel="noopener">Plan an automation <span aria-hidden="true">→</span></a></div>
-            <div class="fo-text" data-i="10" aria-hidden="true"><div class="fx-meta"><span class="fx-num">11</span><span class="fx-tag">Feedback Review</span></div><h3>Every correction makes answers better.</h3><p>Flag a wrong answer and review a drafted fix before it goes live.</p><ul><li>The model drafts and scores the corrected SQL</li><li>Only very high-confidence fixes auto-approve</li><li>Approved fixes join the library Chat learns from</li></ul><a class="fx-link" href="https://www.datatoinsights.ai/start-free-trial" target="_blank" rel="noopener">See the review flow <span aria-hidden="true">→</span></a></div>
-            </div></div>
-          </aside>
-          <div class="fo-stack">
-        <article class="fx fo-item is-active" id="fx-connect" data-fx data-i="0" aria-label="Connect">
-          <div class="fo-mcopy"><div class="fx-meta"><span class="fx-num">01</span><span class="fx-tag">Connect</span></div><h3>Connect once and stay in sync.</h3><p>Link a database, then let scheduled syncs keep it fresh.</p><ul><li>Guided wizard with a one-click connection test</li><li>Credentials encrypted, access read-only</li><li>Daily or monthly, full or incremental refresh</li></ul><a class="fx-link" href="#integrations">See supported sources <span aria-hidden="true">→</span></a></div>
-          <figure class="fx-vis fo-card fo-shot fo-shot--zoom" data-n="2" style="--ar:1877/805"><div class="shot-frame"><div class="shot-zoom"><img class="shot-img is-base" src="assets/screens/s01.webp" alt="Workspace home with the data list in the left sidebar" width="3754" height="1610" decoding="async"><img class="shot-part" src="assets/screens/s19.webp" alt="Data list: Bevlytics, Test CSV, Construction and more" width="1064" height="1308" decoding="async"></div><span class="shot-dots" aria-hidden="true"><i class="is-on"></i><i></i></span></div><figcaption>Data list in the workspace sidebar</figcaption></figure>
-        </article>
-        <article class="fx fo-item" id="fx-chat" data-fx data-i="1" aria-label="Chat">
-          <div class="fo-mcopy"><div class="fx-meta"><span class="fx-num">02</span><span class="fx-tag">Chat</span></div><h3>Ask in plain language and see the SQL.</h3><p>Type a question and get an answer, a chart and the exact query behind it.</p><ul><li>Understands your tables, glossary and saved questions</li><li>Read-only, validated SQL you can check</li><li>Thumbs up or down feed the review queue</li></ul><a class="fx-link" href="https://app.datatoinsights.ai/login/" target="_blank" rel="noopener">Ask your first question <span aria-hidden="true">→</span></a></div>
-          <figure class="fx-vis fo-card fo-shot" data-n="1" style="--ar:1547/783"><div class="shot-frame"><img class="shot-img is-cur" src="assets/screens/s02.webp" alt="Chat screenshot" width="3094" height="1566" loading="lazy" decoding="async"></div><figcaption>Chat start screen</figcaption></figure>
-        </article>
-        <article class="fx fo-item" id="fx-dashboard" data-fx data-i="2" aria-label="Dashboard">
-          <div class="fo-mcopy"><div class="fx-meta"><span class="fx-num">03</span><span class="fx-tag">Dashboard</span></div><h3>Your key numbers, the moment you log in.</h3><p>KPI tiles and charts refresh from live queries, each with a one-line summary.</p><ul><li>Bar, line, histogram, donut, KPI and table widgets</li><li>Cached results with a refreshed-at time</li><li>Total, peak and median under every chart</li></ul><a class="fx-link" href="#watch">Watch it work <span aria-hidden="true">→</span></a></div>
-          <figure class="fx-vis fo-card fo-shot" data-n="1" style="--ar:1657/722"><div class="shot-frame"><img class="shot-img is-cur" src="assets/screens/s03.webp" alt="Dashboard screenshot" width="3314" height="1444" loading="lazy" decoding="async"></div><figcaption>Dashboard widgets and KPI tiles</figcaption></figure>
-        </article>
-        <article class="fx fo-item" id="fx-reports" data-fx data-i="3" aria-label="Reports">
-          <div class="fo-mcopy"><div class="fx-meta"><span class="fx-num">04</span><span class="fx-tag">Reports</span></div><h3>Share results managers can trust.</h3><p>Build reports from widgets, filter them once and export.</p><ul><li>Global filters re-run every widget</li><li>Export to PDF or image, copy or print</li><li>Private, shared or public link, always labelled</li></ul><a class="fx-link" href="#watch">Browse reports <span aria-hidden="true">→</span></a></div>
-          <figure class="fx-vis fo-card fo-shot" data-n="1" style="--ar:1555/852"><div class="shot-frame"><img class="shot-img is-cur" src="assets/screens/s04.webp" alt="Reports screenshot" width="3110" height="1704" loading="lazy" decoding="async"></div><figcaption>Report library</figcaption></figure>
-        </article>
-        <article class="fx fo-item" id="fx-explorer" data-fx data-i="4" aria-label="Data Explorer">
-          <div class="fo-mcopy"><div class="fx-meta"><span class="fx-num">05</span><span class="fx-tag">Data Explorer</span></div><h3>See and trust your raw data.</h3><p>Browse every table and run read-only SQL without leaving the page.</p><ul><li>Searchable tables with a Raw and Clean toggle</li><li>SQL editor with format, clear and run</li><li>Server-side paging keeps big tables fast</li></ul><a class="fx-link" href="#watch">Try a sample query <span aria-hidden="true">→</span></a></div>
-          <figure class="fx-vis fo-card fo-shot" data-n="1" style="--ar:1666/807"><div class="shot-frame"><img class="shot-img is-cur" src="assets/screens/s05.webp" alt="Data Explorer screenshot" width="3332" height="1614" loading="lazy" decoding="async"></div><figcaption>Tables, SQL editor and results grid</figcaption></figure>
-        </article>
-        <article class="fx fo-item" id="fx-lineage" data-fx data-i="5" aria-label="Stats & Lineage">
-          <div class="fo-mcopy"><div class="fx-meta"><span class="fx-num">06</span><span class="fx-tag">Stats & Lineage</span></div><h3>See where every number comes from.</h3><p>Trace any figure back through the Source, Bronze, Silver and Gold layers.</p><ul><li>Tables, jobs and metrics drawn as one graph</li><li>Direction and depth controls, zoom and minimap</li><li>Large schemas are grouped, so thousands of nodes do not appear at once</li></ul><a class="fx-link" href="#watch">Follow a number <span aria-hidden="true">→</span></a></div>
-          <figure class="fx-vis fo-card fo-shot" data-n="1" style="--ar:1657/842"><div class="shot-frame"><img class="shot-img is-cur" src="assets/screens/s06.webp" alt="Stats & Lineage screenshot" width="3314" height="1684" loading="lazy" decoding="async"></div><figcaption>Lineage graph</figcaption></figure>
-        </article>
-        <article class="fx fo-item" id="fx-insights" data-fx data-i="6" aria-label="Charts & Insights">
-          <div class="fo-mcopy"><div class="fx-meta"><span class="fx-num">07</span><span class="fx-tag">Charts & Insights</span></div><h3>Value on day one, no setup.</h3><p>Metrics and findings appear after the first sync, ranked by impact.</p><ul><li>Row counts, null rates and top values per table</li><li>Findings ranked by priority and impact</li><li>Plain-language wording, each recommendation shown once</li></ul><a class="fx-link" href="#watch">See an insight <span aria-hidden="true">→</span></a></div>
-          <figure class="fx-vis fo-card fo-shot" data-n="1" style="--ar:1658/636"><div class="shot-frame"><img class="shot-img is-cur" src="assets/screens/s07.webp" alt="Charts & Insights screenshot" width="3316" height="1272" loading="lazy" decoding="async"></div><figcaption>Key metrics, charts and insights</figcaption></figure>
-        </article>
-        <article class="fx fo-item" id="fx-quality" data-fx data-i="7" aria-label="Data Quality">
-          <div class="fo-mcopy"><div class="fx-meta"><span class="fx-num">08</span><span class="fx-tag">Data Quality</span></div><h3>Catch bad data before it spreads.</h3><p>Rules scan every table and give each one a clear score.</p><ul><li>Nulls, duplicates, placeholders, invalid dates and key clashes</li><li>PII hits flagged as high severity</li><li>Scores come from a sample, and say so</li></ul><a class="fx-link" href="#platform">See the guardrails <span aria-hidden="true">→</span></a></div>
-          <figure class="fx-vis fo-card fo-shot" data-n="1" style="--ar:1667/777"><div class="shot-frame"><img class="shot-img is-cur" src="assets/screens/s08.webp" alt="Data Quality screenshot" width="3334" height="1554" loading="lazy" decoding="async"></div><figcaption>Per-column checks with status and severity</figcaption></figure>
-        </article>
-        <article class="fx fo-item" id="fx-metadata" data-fx data-i="8" aria-label="Metadata">
-          <div class="fo-mcopy"><div class="fx-meta"><span class="fx-num">09</span><span class="fx-tag">Metadata</span></div><h3>Teach the platform your language.</h3><p>A glossary and catalog make search and AI answers accurate.</p><ul><li>Terms, definitions and synonyms</li><li>A library of validated question-and-SQL pairs</li><li>Catalog search across tables and columns</li></ul><a class="fx-link" href="#watch">See how it helps Chat <span aria-hidden="true">→</span></a></div>
-          <figure class="fx-vis fo-card fo-shot" data-n="5" style="--ar:1655/758"><div class="shot-frame"><img class="shot-img is-cur" src="assets/screens/s09.webp" alt="Metadata screenshot 1 of 5" width="3310" height="1516" loading="lazy" decoding="async"><img class="shot-img" src="assets/screens/s10.webp" alt="Metadata screenshot 2 of 5" width="3282" height="1590" loading="lazy" decoding="async"><img class="shot-img" src="assets/screens/s11.webp" alt="Metadata screenshot 3 of 5" width="3290" height="1522" loading="lazy" decoding="async"><img class="shot-img" src="assets/screens/s12.webp" alt="Metadata screenshot 4 of 5" width="3310" height="1444" loading="lazy" decoding="async"><img class="shot-img" src="assets/screens/s13.webp" alt="Metadata screenshot 5 of 5" width="3276" height="1560" loading="lazy" decoding="async"><span class="shot-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i><i></i></span></div><figcaption>Metadata tab</figcaption></figure>
-        </article>
-        <article class="fx fo-item" id="fx-actions" data-fx data-i="9" aria-label="Actions">
-          <div class="fo-mcopy"><div class="fx-meta"><span class="fx-num">10</span><span class="fx-tag">Actions</span></div><h3>Let analyses run themselves.</h3><p>Turn a saved analysis into a schedule and get told when it is ready.</p><ul><li>Pre-built templates with confidence scores</li><li>Frequency, hour and minute, with a cron preview</li><li>Every run recorded in a log</li></ul><a class="fx-link" href="https://www.datatoinsights.ai/start-free-trial" target="_blank" rel="noopener">Plan an automation <span aria-hidden="true">→</span></a></div>
-          <figure class="fx-vis fo-card fo-shot" data-n="1" style="--ar:1632/847"><div class="shot-frame"><img class="shot-img is-cur" src="assets/screens/s14.webp" alt="Actions screenshot" width="3264" height="1694" loading="lazy" decoding="async"></div><figcaption>Action templates and run log</figcaption></figure>
-        </article>
-        <article class="fx fo-item" id="fx-feedback" data-fx data-i="10" aria-label="Feedback Review">
-          <div class="fo-mcopy"><div class="fx-meta"><span class="fx-num">11</span><span class="fx-tag">Feedback Review</span></div><h3>Every correction makes answers better.</h3><p>Flag a wrong answer and review a drafted fix before it goes live.</p><ul><li>The model drafts and scores the corrected SQL</li><li>Only very high-confidence fixes auto-approve</li><li>Approved fixes join the library Chat learns from</li></ul><a class="fx-link" href="https://www.datatoinsights.ai/start-free-trial" target="_blank" rel="noopener">See the review flow <span aria-hidden="true">→</span></a></div>
-          <figure class="fx-vis fo-card fo-shot" data-n="1" style="--ar:1602/566"><div class="shot-frame"><img class="shot-img is-cur" src="assets/screens/s15.webp" alt="Feedback Review screenshot" width="3204" height="1132" loading="lazy" decoding="async"></div><figcaption>Feedback review queue</figcaption></figure>
-        </article>
-          </div>
-        </div>
-      </div> -->
-
+      <!--
       <section class="int-section" id="integrations" aria-label="Data integrations">
         <div class="wrap int-stage">
           <div class="int-copy">
@@ -219,12 +243,13 @@
           </div>
         </div>
       </section>
+      -->
 
       <section class="ind-section pixel-showcase" id="industries" aria-labelledby="ind-title">
         <div class="ps-pin">
           <canvas id="ind-fx" class="ps-fx" aria-hidden="true"></canvas>
           <div class="wrap ps-wrap">
-            <div class="ps-kicker">Made for your field <b id="ind-count">01 / 08</b></div>
+            <div class="ps-kicker">Made for your field <b id="ind-count">01 / 04</b></div>
             <div class="ps-copy" aria-live="polite">
               <h2 id="ind-title">Construction</h2>
               <p class="ps-lead" id="ind-lead"></p>
@@ -414,14 +439,14 @@
         </div>
       </section>
 
-      <section class="closing-cta wrap">
+      <section class="closing-cta">
         <div class="cta-orbit cta-orbit--one"></div><div class="cta-orbit cta-orbit--two"></div>
         <div class="cta-content">
-          <h2>Stop digging.<br><span>Start deciding.</span></h2>
-          <p>Turn your questions into decisions, without waiting on a data team.</p>
+          <h2>Ask your first question <span>this week.</span></h2>
+          <p>One source. One question. A traced answer.</p>
           <div class="hero-actions">
-            <a class="button button--white" href="https://www.datatoinsights.ai/start-free-trial">Start free <span aria-hidden="true">↗</span></a>
-            <a class="button button--outline button--outline-light" href="https://www.datatoinsights.ai/start-free-trial">Talk to us</a>
+            <a class="button button--white" href="https://www.datatoinsights.ai/start-free-trial">Book a demo <span aria-hidden="true">↗</span></a>
+            <a class="button button--outline button--outline-light" href="https://app.datatoinsights.ai/login">Try it on your data</a>
           </div>
           <small>Trusted. Explainable. Built around you.</small>
         </div>
@@ -430,7 +455,7 @@
 
     <footer class="site-footer">
       <div class="wrap footer-main">
-        <div class="footer-brand"><a class="brand" href="#top" aria-label="DataToInsights home"><img class="brand-logo brand-logo--mono footer-logo-light" src="assets/logo-original.svg" alt="DataToInsights"><img class="brand-logo footer-logo-dark" src="assets/logo-white.svg" alt=""></a><p>AI brain<br>for your business.</p></div>
+        <div class="footer-brand"><a class="brand" href="#top" aria-label="DataToInsights home"><img class="brand-logo brand-logo--mono footer-logo-light" src="assets/logo-original.svg" alt="DataToInsights"><img class="brand-logo footer-logo-dark" src="assets/logo-white.svg" alt=""></a><p>The AI analyst that shows its work.</p></div>
         <div class="footer-col"><strong>Platform</strong><a href="#platform">Overview</a><a href="#integrations">Integrations</a><a href="https://www.datatoinsights.ai/security">Security</a><a href="https://www.datatoinsights.ai/docs">Documentation</a></div>
         <div class="footer-col"><strong>Explore</strong><a href="#industries">Industries</a><a href="#resources">Resources</a><a href="https://www.datatoinsights.ai/blog">Blog</a><a href="https://www.datatoinsights.ai/start-free-trial">Contact</a></div>
         <div class="footer-col footer-signup"><strong>Ready when you are.</strong><p>Your first answer is one question away.</p><a class="nav-cta footer-cta" href="https://www.datatoinsights.ai/start-free-trial"><span>Get started</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
