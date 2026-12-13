@@ -1067,6 +1067,736 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
       } },
   ];
 
+  function createClayBuilder(THREE) {
+    const bumpCanvas = document.createElement("canvas");
+    bumpCanvas.width = 128;
+    bumpCanvas.height = 128;
+    const bctx = bumpCanvas.getContext("2d");
+    if (bctx) {
+      bctx.fillStyle = "#808080";
+      bctx.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 3200; i++) {
+        const x = Math.random() * 128, y = Math.random() * 128, r = 0.5 + Math.random() * 1.9;
+        const v = Math.round(96 + Math.random() * 64);
+        bctx.fillStyle = `rgb(${v},${v},${v})`;
+        bctx.beginPath();
+        bctx.arc(x, y, r, 0, Math.PI * 2);
+        bctx.fill();
+      }
+    }
+    const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+    bumpTex.wrapS = bumpTex.wrapT = THREE.RepeatWrapping;
+    bumpTex.repeat.set(2.5, 2.5);
+
+    const mats = {};
+    const getMat = (hex, opts = {}) => {
+      const rough = opts.rough ?? 0.84;
+      const metal = opts.metal ?? 0.02;
+      const key = `${hex}_${opts.glass ? "g" : "c"}_${rough}_${metal}`;
+      if (mats[key]) return mats[key];
+      mats[key] = opts.glass
+        ? new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.08, metalness: 0.04, transparent: true, opacity: opts.opacity ?? 0.46 })
+        : new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: metal, bumpMap: bumpTex, bumpScale: 0.048 });
+      return mats[key];
+    };
+
+    const P = {
+      orange: 0xfa7315,
+      peach: 0xfab072,
+      cream: 0xf4ecdf,
+      sand: 0xe6dac6,
+      sage: 0x8cc63f,
+      moss: 0x4d8b55,
+      sky: 0x3b98d4,
+      teal: 0x1e8e8e,
+      coral: 0xe85a4f,
+      slate: 0x334155,
+      charcoal: 0x1e293b,
+      gold: 0xf59e0b,
+    };
+
+    function bevelBox(w, h, d, r = 0.12) {
+      const hw = Math.max(0.03, w / 2 - r), hh = Math.max(0.03, h / 2 - r);
+      const shape = new THREE.Shape();
+      shape.moveTo(-hw, -hh - r);
+      shape.lineTo(hw, -hh - r);
+      shape.quadraticCurveTo(hw + r, -hh - r, hw + r, -hh);
+      shape.lineTo(hw + r, hh);
+      shape.quadraticCurveTo(hw + r, hh + r, hw, hh + r);
+      shape.lineTo(-hw, hh + r);
+      shape.quadraticCurveTo(-hw - r, hh + r, -hw - r, hh);
+      shape.lineTo(-hw - r, -hh);
+      shape.quadraticCurveTo(-hw - r, -hh - r, -hw, -hh - r);
+      const depth = Math.max(0.03, d - r * 2);
+      const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 5, curveSegments: 10 });
+      geo.center();
+      return geo;
+    }
+
+    function addMesh(parent, geo, color, pos = [0, 0, 0], rot = [0, 0, 0], matOpts = {}) {
+      const m = new THREE.Mesh(geo, getMat(color, matOpts));
+      m.position.set(pos[0], pos[1], pos[2]);
+      m.rotation.set(rot[0], rot[1], rot[2]);
+      m.castShadow = !matOpts.glass && !matOpts.noShadow;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    }
+
+    function clayPipe(parent, pts, radius, color, flareEnds = true) {
+      const g = new THREE.Group();
+      const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+      const geo = new THREE.TubeGeometry(curve, 48, radius, 18, false);
+      addMesh(g, geo, color);
+      if (flareEnds) {
+        const ringGeo = new THREE.TorusGeometry(radius * 1.15, radius * 0.28, 12, 24);
+        const startT = curve.getTangent(0);
+        const endT = curve.getTangent(1);
+        const r1 = new THREE.Mesh(ringGeo, getMat(color));
+        r1.position.copy(curve.getPoint(0));
+        r1.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), startT);
+        r1.castShadow = true;
+        const r2 = new THREE.Mesh(ringGeo, getMat(color));
+        r2.position.copy(curve.getPoint(1));
+        r2.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), endT);
+        r2.castShadow = true;
+        g.add(r1, r2);
+      }
+      parent.add(g);
+      return g;
+    }
+
+    function addBase(root) {
+      // Transparent shadow catcher lets the crisp 2D grid background show right behind & below the 3D scene
+      const shadowGeo = new THREE.PlaneGeometry(14, 9);
+      const shadowMat = new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.16 });
+      const plinth = new THREE.Mesh(shadowGeo, shadowMat);
+      plinth.rotation.x = -Math.PI / 2;
+      plinth.position.set(0, -2.16, 0);
+      plinth.castShadow = false;
+      plinth.receiveShadow = true;
+      plinth.userData.isPlinth = true;
+      root.add(plinth);
+      return plinth;
+    }
+
+    function prepScatter(root) {
+      const pieces = [];
+      root.children.forEach((child) => {
+        if (child.userData.isPlinth) return;
+        child.userData.basePos = child.position.clone();
+        child.userData.baseRot = child.rotation.clone();
+        child.userData.baseScale = child.scale.clone();
+        const dir = child.position.clone().normalize();
+        if (dir.lengthSq() < 0.01) dir.set(0, 1, 0.3);
+        child.userData.scatter = new THREE.Vector3(
+          dir.x * (2.6 + Math.random() * 2.2) + (Math.random() - 0.5) * 2.4,
+          dir.y * (1.8 + Math.random() * 1.8) + (Math.random() - 0.5) * 1.6,
+          (Math.random() - 0.3) * 4.5
+        );
+        child.userData.sRot = new THREE.Euler(
+          (Math.random() - 0.5) * 1.8,
+          (Math.random() - 0.5) * 2.2,
+          (Math.random() - 0.5) * 1.6
+        );
+        child.userData.delay = Math.random() * 0.16;
+        pieces.push(child);
+      });
+      return pieces;
+    }
+
+    function addTree(parent, x, z, h = 1.15, col = P.teal) {
+      const g = new THREE.Group();
+      g.position.set(x, -2.14, z);
+      addMesh(g, new THREE.CylinderGeometry(0.06, 0.09, h * 0.36, 10), P.charcoal, [0, h * 0.18, 0]);
+      addMesh(g, new THREE.ConeGeometry(h * 0.34, h * 0.72, 16), col, [0, h * 0.62, 0]);
+      addMesh(g, new THREE.ConeGeometry(h * 0.25, h * 0.56, 16), col === P.teal ? P.sage : P.teal, [0, h * 0.88, 0]);
+      parent.add(g);
+      return g;
+    }
+
+    function addCrate(parent, x, y, z, w = 0.58, h = 0.48, d = 0.48, col = P.peach, tapeCol = P.cream) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      addMesh(g, bevelBox(w, h, d, 0.08), col);
+      addMesh(g, bevelBox(w + 0.02, 0.07, d + 0.02, 0.02), tapeCol);
+      addMesh(g, bevelBox(0.07, h + 0.02, d + 0.02, 0.02), tapeCol);
+      addMesh(g, bevelBox(w * 0.38, h * 0.24, 0.03, 0.01), P.cream, [w * 0.18, h * 0.12, d * 0.5 + 0.01]);
+      parent.add(g);
+      return g;
+    }
+
+    function addDataCard(parent, x, y, z, col = P.sage, bars = 2) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      addMesh(g, bevelBox(1.42, 0.82, 0.36, 0.1), col);
+      addMesh(g, new THREE.SphereGeometry(0.07, 10, 10), P.coral, [-0.46, 0.2, 0.19]);
+      addMesh(g, bevelBox(0.68, 0.11, 0.06, 0.02), P.cream, [0.12, 0.2, 0.19]);
+      for (let r = 0; r < bars; r++) {
+        addMesh(g, bevelBox(0.95 - r * 0.22, 0.09, 0.05, 0.02), P.cream, [-0.05 - r * 0.1, -0.02 - r * 0.18, 0.19]);
+      }
+      parent.add(g);
+      return g;
+    }
+
+    function clayPerson(parent, { x = 0, z = 0, shirt = P.teal, pants = P.slate, hat = "helmet", hatCol = P.orange, prop = null, flip = false, walk = 0, speed = 1.4 } = {}) {
+      const g = new THREE.Group();
+      const baseY = -2.14;
+      g.position.set(x, baseY, z);
+      g.rotation.y = flip ? -0.52 : 0.42;
+
+      // Boots with soles + cuffs + articulated trousers
+      const legGeo = new THREE.CylinderGeometry(0.115, 0.1, 0.46, 14);
+      const bootGeo = bevelBox(0.24, 0.13, 0.35, 0.05);
+      const soleGeo = bevelBox(0.26, 0.045, 0.37, 0.02);
+      const legL = new THREE.Group();
+      legL.position.set(-0.14, 0.56, 0);
+      addMesh(legL, legGeo, pants, [0, -0.23, 0]);
+      addMesh(legL, bootGeo, P.charcoal, [0, -0.47, 0.05]);
+      addMesh(legL, soleGeo, P.sand, [0, -0.54, 0.05]);
+      const legR = new THREE.Group();
+      legR.position.set(0.14, 0.56, 0);
+      addMesh(legR, legGeo, pants, [0, -0.23, 0]);
+      addMesh(legR, bootGeo, P.charcoal, [0, -0.47, 0.05]);
+      addMesh(legR, soleGeo, P.sand, [0, -0.54, 0.05]);
+      g.add(legL, legR);
+
+      // Sculpted torso jacket + belt & gold buckle + vest straps or lapels + collar
+      addMesh(g, bevelBox(0.58, 0.68, 0.38, 0.13), shirt, [0, 0.92, 0]);
+      addMesh(g, bevelBox(0.6, 0.09, 0.4, 0.03), P.charcoal, [0, 0.62, 0]);
+      addMesh(g, bevelBox(0.12, 0.11, 0.05, 0.02), P.gold, [0, 0.62, 0.2]);
+      if (hat === "helmet" || hat === "cap") {
+        addMesh(g, bevelBox(0.6, 0.11, 0.41, 0.04), P.cream, [0, 0.85, 0]);
+        addMesh(g, bevelBox(0.1, 0.38, 0.4, 0.03), P.orange, [-0.15, 1.02, 0]);
+        addMesh(g, bevelBox(0.1, 0.38, 0.4, 0.03), P.orange, [0.15, 1.02, 0]);
+      } else {
+        // Neat office jacket placket + pocket badge
+        addMesh(g, bevelBox(0.08, 0.44, 0.04, 0.02), P.cream, [0, 0.96, 0.19]);
+        addMesh(g, bevelBox(0.14, 0.06, 0.04, 0.015), P.orange, [0.15, 1.04, 0.19]);
+      }
+      addMesh(g, new THREE.CylinderGeometry(0.12, 0.15, 0.14, 14), P.cream, [0, 1.28, 0]);
+
+      // Articulated rounded shoulders + sleeve cuffs + swinging arms + hands with thumb
+      const shGeo = new THREE.SphereGeometry(0.115, 12, 12);
+      const armGeo = new THREE.CylinderGeometry(0.088, 0.075, 0.44, 12);
+      const cuffGeo = new THREE.TorusGeometry(0.08, 0.024, 8, 14);
+      const handGeo = new THREE.SphereGeometry(0.096, 12, 12);
+      const thumbGeo = new THREE.SphereGeometry(0.042, 8, 8);
+      const armL = new THREE.Group();
+      armL.position.set(-0.34, 1.16, 0);
+      addMesh(armL, shGeo, shirt, [0, 0, 0]);
+      addMesh(armL, armGeo, shirt, [0, -0.21, 0]);
+      addMesh(armL, cuffGeo, P.cream, [0, -0.4, 0], [Math.PI / 2, 0, 0]);
+      addMesh(armL, handGeo, P.peach, [0, -0.48, 0]);
+      addMesh(armL, thumbGeo, P.peach, [0.06, -0.46, 0.07]);
+      const armR = new THREE.Group();
+      armR.position.set(0.34, 1.16, 0);
+      addMesh(armR, shGeo, shirt, [0, 0, 0]);
+      addMesh(armR, armGeo, shirt, [0, -0.21, 0]);
+      addMesh(armR, cuffGeo, P.cream, [0, -0.4, 0], [Math.PI / 2, 0, 0]);
+      addMesh(armR, handGeo, P.peach, [0, -0.48, 0]);
+      addMesh(armR, thumbGeo, P.peach, [-0.06, -0.46, 0.07]);
+      g.add(armL, armR);
+
+      // Detailed handheld props
+      if (prop === "tool") {
+        addMesh(armR, new THREE.CylinderGeometry(0.042, 0.042, 0.56, 10), P.charcoal, [0, -0.52, 0.16], [Math.PI / 2.2, 0, 0]);
+        addMesh(armR, bevelBox(0.24, 0.12, 0.13, 0.03), P.slate, [0, -0.58, 0.4]);
+        addMesh(armR, bevelBox(0.14, 0.08, 0.09, 0.02), P.orange, [0, -0.44, -0.05]);
+      } else if (prop === "clip") {
+        addMesh(armR, bevelBox(0.34, 0.44, 0.05, 0.03), P.slate, [0.06, -0.42, 0.24], [-0.5, 0, 0]);
+        addMesh(armR, bevelBox(0.26, 0.34, 0.04, 0.02), P.cream, [0.06, -0.41, 0.27], [-0.5, 0, 0]);
+        addMesh(armR, bevelBox(0.14, 0.06, 0.05, 0.02), P.orange, [0.06, -0.25, 0.18], [-0.5, 0, 0]);
+        addMesh(armR, bevelBox(0.18, 0.03, 0.02, 0.01), P.teal, [0.06, -0.37, 0.29], [-0.5, 0, 0]);
+        addMesh(armR, bevelBox(0.14, 0.03, 0.02, 0.01), P.slate, [0.04, -0.44, 0.32], [-0.5, 0, 0]);
+      } else if (prop === "case") {
+        addMesh(armR, bevelBox(0.44, 0.32, 0.16, 0.05), P.charcoal, [0.08, -0.6, 0.04]);
+        addMesh(armR, bevelBox(0.46, 0.05, 0.18, 0.02), P.orange, [0.08, -0.56, 0.04]);
+        addMesh(armR, bevelBox(0.06, 0.06, 0.04, 0.01), P.gold, [0, -0.54, 0.12]);
+        addMesh(armR, bevelBox(0.06, 0.06, 0.04, 0.01), P.gold, [0.16, -0.54, 0.12]);
+        addMesh(armR, new THREE.TorusGeometry(0.08, 0.025, 8, 14, Math.PI), P.orange, [0.08, -0.43, 0.04]);
+      } else if (prop === "box") {
+        addCrate(g, 0, 0.94, 0.38, 0.48, 0.38, 0.42, P.peach, P.orange);
+      } else if (prop === "bag") {
+        addMesh(armR, bevelBox(0.36, 0.44, 0.22, 0.06), P.coral, [0.06, -0.62, 0.06]);
+        addMesh(armR, bevelBox(0.38, 0.08, 0.24, 0.02), P.cream, [0.06, -0.48, 0.06]);
+        addMesh(armR, bevelBox(0.14, 0.1, 0.04, 0.01), P.gold, [0.06, -0.64, 0.17]);
+        addMesh(armR, new THREE.TorusGeometry(0.1, 0.024, 8, 14, Math.PI), P.cream, [0.06, -0.4, 0.06]);
+      }
+
+      // Sculpted spherical head + ears + eyes with catchlights + rosy cheeks + hat/headlamp
+      const head = new THREE.Group();
+      head.position.set(0, 1.59, 0);
+      addMesh(head, new THREE.SphereGeometry(0.295, 24, 24), P.peach);
+      addMesh(head, new THREE.SphereGeometry(0.065, 10, 10), P.peach, [-0.28, -0.02, 0]);
+      addMesh(head, new THREE.SphereGeometry(0.065, 10, 10), P.peach, [0.28, -0.02, 0]);
+      addMesh(head, new THREE.SphereGeometry(0.044, 10, 10), P.charcoal, [-0.1, 0.02, 0.27]);
+      addMesh(head, new THREE.SphereGeometry(0.044, 10, 10), P.charcoal, [0.1, 0.02, 0.27]);
+      addMesh(head, new THREE.SphereGeometry(0.016, 8, 8), P.cream, [-0.085, 0.036, 0.304]);
+      addMesh(head, new THREE.SphereGeometry(0.016, 8, 8), P.cream, [0.115, 0.036, 0.304]);
+      addMesh(head, new THREE.SphereGeometry(0.052, 10, 10), P.coral, [0, -0.04, 0.29]);
+      addMesh(head, new THREE.SphereGeometry(0.045, 8, 8), P.coral, [-0.17, -0.05, 0.23]);
+      addMesh(head, new THREE.SphereGeometry(0.045, 8, 8), P.coral, [0.17, -0.05, 0.23]);
+      if (hat === "helmet") {
+        addMesh(head, new THREE.SphereGeometry(0.325, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), hatCol, [0, 0.05, 0]);
+        addMesh(head, bevelBox(0.1, 0.08, 0.42, 0.03), hatCol, [0, 0.34, 0]);
+        addMesh(head, new THREE.CylinderGeometry(0.355, 0.355, 0.055, 22), hatCol, [0, 0.05, 0.05]);
+        addMesh(head, new THREE.SphereGeometry(0.06, 10, 10), P.sky, [0, 0.2, 0.31], [0, 0, 0], { glass: true });
+      } else if (hat === "cap") {
+        addMesh(head, new THREE.SphereGeometry(0.315, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), hatCol, [0, 0.06, 0]);
+        addMesh(head, new THREE.SphereGeometry(0.04, 8, 8), P.cream, [0, 0.38, 0]);
+        addMesh(head, bevelBox(0.36, 0.055, 0.28, 0.02), hatCol, [0, 0.07, 0.24]);
+      } else {
+        addMesh(head, new THREE.SphereGeometry(0.315, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), P.charcoal, [0, 0.04, -0.04]);
+        addMesh(head, bevelBox(0.24, 0.1, 0.16, 0.04), P.charcoal, [0.06, 0.22, 0.18]);
+        addMesh(head, new THREE.SphereGeometry(0.11, 12, 12), P.charcoal, [-0.14, 0.26, -0.18]);
+      }
+      g.add(head);
+      parent.add(g);
+
+      return (t) => {
+        if (!walk) {
+          head.rotation.y = Math.sin(t * 1.4) * 0.14;
+          armR.rotation.x = -0.25 + Math.sin(t * 1.8) * 0.12;
+          return;
+        }
+        const phase = t * speed * 2.2;
+        const swing = Math.sin(phase) * 0.42;
+        g.position.x = x + ((1 - Math.cos(t * speed)) / 2) * walk;
+        g.position.y = baseY + Math.abs(Math.sin(phase)) * 0.06;
+        legL.rotation.x = swing;
+        legR.rotation.x = -swing;
+        armL.rotation.x = -swing * 0.8;
+        armR.rotation.x = prop ? -0.55 + swing * 0.25 : swing * 0.8;
+        head.rotation.y = Math.sin(t * 1.2) * 0.16;
+      };
+    }
+
+    function extractSamples(root, count = 480) {
+      const box = new THREE.Box3();
+      const meshes = [];
+      root.traverse((obj) => {
+        if (obj.isMesh && !obj.userData.isPlinth && obj.material && obj.material.color) {
+          const b = new THREE.Box3().setFromObject(obj);
+          if (!b.isEmpty()) meshes.push({ b, col: obj.material.color.getHex() });
+        }
+      });
+      if (!meshes.length) return [];
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        const m = meshes[i % meshes.length];
+        box.copy(m.b);
+        out.push({
+          x: box.min.x + Math.random() * Math.max(0.05, box.max.x - box.min.x),
+          y: box.min.y + Math.random() * Math.max(0.05, box.max.y - box.min.y),
+          z: box.min.z + Math.random() * Math.max(0.05, box.max.z - box.min.z),
+          col: m.col,
+        });
+      }
+      return out;
+    }
+
+    function makeScene(name) {
+      const root = new THREE.Group();
+      const plinth = addBase(root);
+      let anim = () => {};
+
+      if (name === "Construction") {
+        // Multi-bay steel lattice crane + cab + stay cables + counterweight + terracotta building with windows, ladder, vents, cones & 2 workers
+        addMesh(root, bevelBox(9.4, 0.24, 2.3, 0.08), P.sand, [0.1, -2.06, 0.1]);
+        for (let st = -4.0; st <= 4.0; st += 0.9) {
+          addMesh(root, bevelBox(0.44, 0.08, 0.1, 0.02), st % 1.8 === 0 ? P.orange : P.charcoal, [st, -2.02, 1.24]);
+        }
+        [-4.2, -0.75].forEach((cx) => {
+          addMesh(root, bevelBox(0.34, 0.06, 0.34, 0.02), P.charcoal, [cx, -1.91, 1.1]);
+          addMesh(root, new THREE.ConeGeometry(0.15, 0.42, 14), P.orange, [cx, -1.68, 1.1]);
+          addMesh(root, new THREE.CylinderGeometry(0.09, 0.11, 0.1, 14), P.cream, [cx, -1.68, 1.1]);
+        });
+
+        const mast = new THREE.Group();
+        mast.position.set(-3.2, -0.1, -0.2);
+        addMesh(mast, new THREE.CylinderGeometry(0.55, 0.62, 0.22, 20), P.charcoal, [0, -1.85, 0]);
+        [[-0.26, -0.26], [0.26, -0.26], [-0.26, 0.26], [0.26, 0.26]].forEach(([cx, cz]) => {
+          addMesh(mast, new THREE.CylinderGeometry(0.075, 0.085, 3.85, 10), P.slate, [cx, 0, cz]);
+        });
+        for (let r = -1.5; r <= 1.5; r += 0.75) {
+          addMesh(mast, bevelBox(0.68, 0.09, 0.68, 0.03), P.charcoal, [0, r, 0]);
+          addMesh(mast, bevelBox(0.72, 0.07, 0.07, 0.02), P.orange, [0, r + 0.37, 0.26], [0, 0, 0.65]);
+          addMesh(mast, bevelBox(0.72, 0.07, 0.07, 0.02), P.orange, [0, r + 0.37, -0.26], [0, 0, -0.65]);
+        }
+        addMesh(mast, bevelBox(0.98, 0.82, 0.9, 0.11), P.charcoal, [0.16, 1.52, 0.1]);
+        addMesh(mast, bevelBox(0.46, 0.44, 0.92, 0.05), P.sky, [0.36, 1.56, 0.1], [0, 0, 0], { glass: true });
+        addMesh(mast, new THREE.SphereGeometry(0.11, 12, 12), P.orange, [0.15, 2.0, 0.1]);
+        addMesh(mast, new THREE.ConeGeometry(0.4, 0.92, 4), P.orange, [0, 2.58, 0], [0, Math.PI / 4, 0]);
+        addMesh(mast, new THREE.CylinderGeometry(0.03, 0.03, 2.65, 8), P.slate, [1.22, 2.48, 0], [0, 0, 1.18]);
+        addMesh(mast, new THREE.CylinderGeometry(0.03, 0.03, 1.6, 8), P.slate, [-0.72, 2.45, 0], [0, 0, -1.0]);
+        root.add(mast);
+
+        const arm = new THREE.Group();
+        arm.position.set(-1.15, 1.95, -0.2);
+        addMesh(arm, bevelBox(5.45, 0.38, 0.52, 0.08), P.orange);
+        addMesh(arm, bevelBox(5.45, 0.14, 0.56, 0.04), P.charcoal, [0, 0.22, 0]);
+        addMesh(arm, bevelBox(1.25, 0.68, 0.72, 0.12), P.charcoal, [-2.35, -0.26, 0]);
+        addMesh(arm, bevelBox(0.55, 0.68, 0.74, 0.08), P.slate, [-2.68, -0.26, 0]);
+        const trolley = addMesh(arm, bevelBox(0.82, 0.3, 0.66, 0.06), P.slate, [0.95, -0.24, 0]);
+        addMesh(trolley, new THREE.CylinderGeometry(0.12, 0.12, 0.72, 12), P.gold, [-0.24, -0.1, 0], [Math.PI / 2, 0, 0]);
+        addMesh(trolley, new THREE.CylinderGeometry(0.12, 0.12, 0.72, 12), P.gold, [0.24, -0.1, 0], [Math.PI / 2, 0, 0]);
+        root.add(arm);
+
+        const hookGroup = new THREE.Group();
+        hookGroup.position.set(-0.2, 1.66, 0.1);
+        addMesh(hookGroup, new THREE.CylinderGeometry(0.042, 0.042, 1.3, 10), P.charcoal, [-0.08, -0.65, 0]);
+        addMesh(hookGroup, new THREE.CylinderGeometry(0.042, 0.042, 1.3, 10), P.charcoal, [0.08, -0.65, 0]);
+        addMesh(hookGroup, bevelBox(0.32, 0.24, 0.24, 0.05), P.gold, [0, -1.26, 0]);
+        addMesh(hookGroup, new THREE.TorusGeometry(0.13, 0.04, 10, 18, Math.PI * 1.4), P.charcoal, [0, -1.46, 0]);
+        addCrate(hookGroup, 0, -1.86, 0, 1.24, 0.68, 0.78, P.peach, P.orange);
+        root.add(hookGroup);
+
+        addMesh(root, bevelBox(3.05, 2.42, 1.5, 0.12), P.peach, [2.75, -0.74, -0.35]);
+        addMesh(root, bevelBox(3.25, 0.26, 1.66, 0.06), P.charcoal, [2.75, 0.48, -0.35]);
+        addMesh(root, bevelBox(0.8, 0.42, 0.62, 0.07), P.slate, [2.15, 0.82, -0.35]);
+        for (let wy = -0.02; wy >= -1.16; wy -= 0.74) {
+          for (let wx = 1.85; wx <= 3.65; wx += 0.9) {
+            addMesh(root, bevelBox(0.5, 0.44, 0.14, 0.04), P.charcoal, [wx, wy, 0.38]);
+            addMesh(root, bevelBox(0.38, 0.34, 0.17, 0.03), P.sky, [wx, wy, 0.41], [0, 0, 0], { glass: true });
+            addMesh(root, bevelBox(0.56, 0.08, 0.2, 0.02), P.cream, [wx, wy - 0.22, 0.4]);
+          }
+        }
+        [1.12, 1.4].forEach((lx) => addMesh(root, new THREE.CylinderGeometry(0.035, 0.035, 2.25, 8), P.orange, [lx, -0.82, 0.32]));
+        for (let ly = -1.75; ly <= 0.15; ly += 0.36) addMesh(root, new THREE.CylinderGeometry(0.025, 0.025, 0.3, 8), P.cream, [1.26, ly, 0.32], [0, 0, Math.PI / 2]);
+        const orb = addMesh(root, new THREE.SphereGeometry(0.34, 24, 24), P.coral, [3.85, 0.98, -0.25]);
+        addTree(root, 4.45, 0.2, 1.05, P.moss);
+        const w1 = clayPerson(root, { x: -2.15, z: 0.95, shirt: P.teal, hat: "helmet", hatCol: P.orange, prop: "tool", walk: 1.0, speed: 1.1 });
+        const w2 = clayPerson(root, { x: 0.65, z: 1.0, shirt: P.sky, hat: "helmet", hatCol: P.cream, prop: "clip", flip: true });
+
+        anim = (t) => {
+          hookGroup.rotation.z = Math.sin(t * 1.4) * 0.1;
+          hookGroup.position.y = 1.66 + Math.sin(t * 1.6) * 0.14;
+          orb.position.y = 0.98 + Math.abs(Math.sin(t * 2.6)) * 0.42;
+          arm.rotation.y = Math.sin(t * 0.7) * 0.04;
+          w1(t); w2(t);
+        };
+      } else if (name === "Finance") {
+        // Grand vault facade + entry steps + 4 fluted columns + clock pediment + armored vault door + coin stacks + stepped ledger chart
+        addMesh(root, bevelBox(9.2, 0.24, 2.3, 0.08), P.sand, [0, -2.06, 0.1]);
+        addMesh(root, bevelBox(5.3, 0.34, 2.35, 0.09), P.slate, [0, -1.78, -0.2]);
+        addMesh(root, bevelBox(4.85, 0.28, 2.2, 0.08), P.charcoal, [0, -1.48, -0.2]);
+        addMesh(root, bevelBox(1.8, 0.18, 0.62, 0.04), P.cream, [0, -1.68, 1.05]);
+        addMesh(root, bevelBox(5.15, 0.36, 2.25, 0.1), P.charcoal, [0, 0.9, -0.2]);
+        const roof = addMesh(root, new THREE.ConeGeometry(2.95, 1.32, 4), P.orange, [0, 1.7, -0.2], [0, Math.PI / 4, 0]);
+        roof.scale.set(1.28, 1, 0.62);
+        addMesh(root, new THREE.CylinderGeometry(0.38, 0.38, 0.18, 24), P.cream, [0, 1.56, 0.45], [Math.PI / 2, 0, 0]);
+        addMesh(root, new THREE.TorusGeometry(0.36, 0.045, 10, 24), P.gold, [0, 1.56, 0.54]);
+        addMesh(root, bevelBox(0.05, 0.2, 0.05, 0.01), P.charcoal, [0, 1.62, 0.56]);
+        const vault = addMesh(root, new THREE.CylinderGeometry(0.76, 0.76, 0.24, 28), P.slate, [0, -0.45, -0.22], [Math.PI / 2, 0, 0]);
+        addMesh(vault, new THREE.TorusGeometry(0.72, 0.08, 10, 28), P.gold, [0, 0.13, 0], [Math.PI / 2, 0, 0]);
+        for (let sp = 0; sp < 4; sp++) {
+          addMesh(vault, bevelBox(0.86, 0.07, 0.08, 0.02), P.cream, [0, 0.16, 0], [Math.PI / 2, 0, (sp * Math.PI) / 4]);
+        }
+        [-1.8, -0.62, 0.62, 1.8].forEach((px) => {
+          addMesh(root, bevelBox(0.68, 0.16, 0.68, 0.04), P.sand, [px, -1.28, 0.12]);
+          addMesh(root, new THREE.CylinderGeometry(0.25, 0.29, 2.02, 12), P.cream, [px, -0.25, 0.12]);
+          addMesh(root, bevelBox(0.68, 0.18, 0.68, 0.05), P.sand, [px, 0.68, 0.12]);
+        });
+        const coin = addMesh(root, new THREE.CylinderGeometry(0.58, 0.58, 0.2, 28), P.gold, [0, -0.25, 1.1], [Math.PI / 2, 0, 0]);
+        addMesh(coin, new THREE.TorusGeometry(0.42, 0.045, 10, 24), P.cream, [0, 0.1, 0], [Math.PI / 2, 0, 0]);
+        addMesh(coin, new THREE.TorusGeometry(0.42, 0.045, 10, 24), P.cream, [0, -0.1, 0], [Math.PI / 2, 0, 0]);
+        addMesh(coin, bevelBox(0.12, 0.24, 0.44, 0.03), P.orange, [0, 0, 0]);
+        const stack = [0, 1, 2, 3, 4].map((i) => {
+          const c = addMesh(root, new THREE.CylinderGeometry(0.46, 0.46, 0.2, 24), i % 2 ? P.peach : P.orange, [-3.45, -1.85 + i * 0.22, 0.65]);
+          addMesh(c, new THREE.TorusGeometry(0.36, 0.03, 8, 20), P.cream, [0, 0.1, 0], [Math.PI / 2, 0, 0]);
+          return c;
+        });
+        const ring = addMesh(root, new THREE.TorusGeometry(0.86, 0.16, 16, 32), P.teal, [3.35, -0.45, 0.55], [0.25, -0.3, 0]);
+        addMesh(ring, new THREE.TorusGeometry(0.58, 0.09, 12, 28), P.orange, [0, 0, 0]);
+        const f1 = clayPerson(root, { x: -2.25, z: 1.25, shirt: P.slate, hat: "hair", prop: "case", walk: 0.75, speed: 0.9 });
+        const f2 = clayPerson(root, { x: 2.35, z: 1.2, shirt: P.teal, hat: "hair", prop: "clip", flip: true });
+
+        anim = (t) => {
+          coin.rotation.z = t * 1.9;
+          coin.position.y = -0.22 + Math.sin(t * 2.2) * 0.2;
+          ring.rotation.y = t * 1.1;
+          vault.rotation.y = Math.sin(t * 0.8) * 0.25;
+          stack.forEach((c, idx) => { c.position.y = -1.85 + idx * 0.22 + Math.max(0, Math.sin(t * 2.5 - idx * 0.4)) * 0.08; });
+          f1(t); f2(t);
+        };
+      } else if (name === "Logistics") {
+        // Roadway dashes + sweeping S-chute with traveling parcels + ultra-detailed delivery truck + slatted pallet stack + 2 crew
+        addMesh(root, bevelBox(9.4, 0.24, 2.3, 0.08), P.charcoal, [0, -2.06, 0.1]);
+        for (let dx = -3.8; dx <= 3.8; dx += 1.25) {
+          addMesh(root, bevelBox(0.58, 0.05, 0.14, 0.02), P.cream, [dx, -1.94, 0.4]);
+        }
+        const chutePts = [[-3.85, 1.5, -0.7], [-1.5, 1.78, 0.15], [0.25, 0.52, 0.35], [1.65, 1.58, -0.35], [3.85, 1.02, 0.1]];
+        const chuteCurve = new THREE.CatmullRomCurve3(chutePts.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+        clayPipe(root, chutePts, 0.36, P.sky, true);
+        addMesh(root, new THREE.CylinderGeometry(0.11, 0.14, 2.95, 12), P.slate, [-3.35, 0.1, -0.55]);
+        addMesh(root, new THREE.CylinderGeometry(0.11, 0.14, 2.85, 12), P.slate, [3.35, -0.2, -0.05]);
+        const chuteBox = addMesh(root, bevelBox(0.46, 0.4, 0.4, 0.08), P.orange, [0, 1.2, 0]);
+
+        const truck = new THREE.Group();
+        truck.position.set(-0.15, -1.04, 0.42);
+        addMesh(truck, bevelBox(2.96, 1.62, 1.46, 0.18), P.cream, [-0.65, 0.2, 0]);
+        addMesh(truck, bevelBox(3.0, 0.24, 1.5, 0.05), P.orange, [-0.65, 0.16, 0]);
+        [-1.3, -0.65, 0.0].forEach((rx) => addMesh(truck, bevelBox(0.08, 1.32, 1.5, 0.02), P.sand, [rx, 0.22, 0]));
+        addMesh(truck, bevelBox(0.75, 0.42, 1.34, 0.1), P.orange, [0.85, 0.72, 0]);
+        addMesh(truck, bevelBox(1.34, 1.14, 1.36, 0.16), P.orange, [1.4, 0, 0]);
+        addMesh(truck, bevelBox(0.64, 0.52, 1.4, 0.06), P.sky, [1.58, 0.2, 0], [0, 0, 0], { glass: true });
+        addMesh(truck, bevelBox(0.1, 0.26, 0.08, 0.02), P.charcoal, [1.38, 0.16, 0.76]);
+        addMesh(truck, bevelBox(0.1, 0.26, 0.08, 0.02), P.charcoal, [1.38, 0.16, -0.76]);
+        addMesh(truck, bevelBox(0.08, 0.28, 0.72, 0.02), P.slate, [2.05, -0.18, 0]);
+        addMesh(truck, bevelBox(0.2, 0.16, 1.42, 0.04), P.cream, [2.06, -0.32, 0]);
+        addMesh(truck, new THREE.SphereGeometry(0.11, 12, 12), P.gold, [2.04, -0.15, 0.46]);
+        addMesh(truck, new THREE.SphereGeometry(0.11, 12, 12), P.gold, [2.04, -0.15, -0.46]);
+        const wheels = [-1.48, -0.15, 1.42].map((wx) => {
+          const w = new THREE.Group();
+          w.position.set(wx, -0.76, 0.74);
+          addMesh(w, new THREE.TorusGeometry(0.32, 0.13, 12, 22), P.charcoal);
+          addMesh(w, new THREE.CylinderGeometry(0.16, 0.16, 0.22, 14), P.cream, [0, 0, 0], [Math.PI / 2, 0, 0]);
+          addMesh(w, bevelBox(0.08, 0.28, 0.24, 0.02), P.slate, [0, 0, 0]);
+          addMesh(w, new THREE.SphereGeometry(0.06, 8, 8), P.orange, [0, 0, 0.12]);
+          truck.add(w);
+          return w;
+        });
+        root.add(truck);
+
+        addMesh(root, bevelBox(2.2, 0.16, 0.9, 0.03), P.sand, [-3.3, -1.9, 1.15]);
+        const parcels = [0, 1, 2].map((i) => addCrate(root, -3.72 + i * 0.82, -1.6, 1.15, 0.56, 0.46, 0.46, i === 1 ? P.coral : P.peach, P.cream));
+        const l1 = clayPerson(root, { x: -3.2, z: 1.5, shirt: P.sky, hat: "cap", hatCol: P.orange, prop: "box" });
+        const l2 = clayPerson(root, { x: 2.95, z: 1.35, shirt: P.slate, hat: "cap", hatCol: P.teal, prop: "clip", flip: true, walk: 0.6 });
+
+        anim = (t) => {
+          truck.position.y = -1.04 + Math.abs(Math.sin(t * 5.2)) * 0.07;
+          wheels.forEach((w) => { w.rotation.z = -t * 4.5; });
+          parcels.forEach((b, i) => { b.position.y = -1.6 + Math.abs(Math.sin(t * 2.4 + i * 0.9)) * 0.14; });
+          const p = (t * 0.35) % 1;
+          const pos = chuteCurve.getPointAt(p);
+          chuteBox.position.set(pos.x, pos.y + 0.42, pos.z);
+          chuteBox.rotation.z = Math.sin(t * 3) * 0.2;
+          l1(t); l2(t);
+        };
+      } else if (name === "Retail") {
+        // Boutique storefront + rooftop bag badge + sconce lanterns + scalloped awning + glass showcase with gift displays + arched door + topiary
+        addMesh(root, bevelBox(8.8, 0.24, 2.3, 0.08), P.sand, [0, -2.06, 0.1]);
+        addMesh(root, bevelBox(1.15, 0.06, 0.55, 0.02), P.orange, [1.18, -1.92, 1.18]);
+        addMesh(root, bevelBox(4.6, 2.6, 2.08, 0.16), P.cream, [0, -0.76, -0.25]);
+        addMesh(root, bevelBox(4.9, 0.36, 2.25, 0.1), P.sand, [0, 0.64, -0.2]);
+        [-2.18, 0.28, 2.18].forEach((px) => addMesh(root, bevelBox(0.24, 2.48, 0.16, 0.04), P.sand, [px, -0.76, 0.78]));
+        addMesh(root, bevelBox(2.55, 0.62, 0.24, 0.08), P.charcoal, [0, 1.14, -0.15]);
+        addMesh(root, bevelBox(1.9, 0.28, 0.28, 0.05), P.orange, [-0.15, 1.14, -0.12]);
+        addMesh(root, new THREE.SphereGeometry(0.14, 12, 12), P.gold, [0.95, 1.14, -0.05]);
+        for (let i = 0; i < 7; i++) {
+          const ax = -1.95 + i * 0.65;
+          const col = i % 2 ? P.cream : P.orange;
+          addMesh(root, bevelBox(0.62, 0.42, 1.1, 0.12), col, [ax, 0.42, 0.68], [0.35, 0, 0]);
+          addMesh(root, new THREE.SphereGeometry(0.31, 14, 14), col, [ax, 0.2, 1.16]);
+        }
+        [0.42, 1.92].forEach((lx) => addMesh(root, new THREE.SphereGeometry(0.13, 12, 12), P.gold, [lx, -0.25, 0.88]));
+        addMesh(root, bevelBox(2.04, 1.4, 0.16, 0.08), P.slate, [-0.95, -0.72, 0.74]);
+        addMesh(root, bevelBox(1.86, 1.24, 0.2, 0.08), P.sky, [-0.95, -0.72, 0.8], [0, 0, 0], { glass: true });
+        addCrate(root, -1.32, -1.04, 0.6, 0.44, 0.42, 0.34, P.coral, P.cream);
+        addCrate(root, -0.64, -0.94, 0.6, 0.38, 0.58, 0.34, P.peach, P.orange);
+        addMesh(root, bevelBox(1.16, 1.82, 0.16, 0.1), P.slate, [1.18, -1.12, 0.75]);
+        addMesh(root, bevelBox(1.0, 1.66, 0.18, 0.1), P.orange, [1.18, -1.16, 0.79]);
+        addMesh(root, bevelBox(0.56, 0.56, 0.2, 0.06), P.sky, [1.18, -0.68, 0.8], [0, 0, 0], { glass: true });
+        addMesh(root, new THREE.SphereGeometry(0.1, 14, 14), P.gold, [0.84, -1.16, 0.92]);
+        addMesh(root, new THREE.CylinderGeometry(0.34, 0.24, 0.48, 16), P.coral, [-2.55, -1.72, 0.55]);
+        addMesh(root, new THREE.SphereGeometry(0.36, 14, 14), P.sage, [-2.55, -1.34, 0.55]);
+        addMesh(root, new THREE.SphereGeometry(0.24, 12, 12), P.moss, [-2.55, -1.0, 0.55]);
+        addTree(root, 3.3, -0.3, 1.25, P.moss);
+        const s1 = clayPerson(root, { x: -3.4, z: 1.1, shirt: P.coral, hat: "hair", prop: "bag", walk: 1.0, speed: 1.0 });
+        const s2 = clayPerson(root, { x: 2.85, z: 1.15, shirt: P.teal, hat: "hair", prop: "bag", flip: true, walk: 0.7, speed: 0.85 });
+
+        anim = (t) => { s1(t); s2(t); };
+      } else if (name === "Understanding Layer") {
+        // Funnel overflowing with geometric shapes -> orange U-trough -> twin green braided bars + magnifying lens + data sinkhole + schema cards + tree
+        const fPts = [[0.32, 0], [0.36, 0.74], [1.65, 1.92], [1.82, 2.12], [1.62, 2.16], [0.26, 0.82], [0.22, 0]];
+        const funnel = addMesh(root, new THREE.LatheGeometry(fPts.map((p) => new THREE.Vector2(p[0], p[1])), 36), P.cream, [-1.95, 0.14, -0.15]);
+        addMesh(funnel, new THREE.TorusGeometry(1.72, 0.11, 12, 36), P.sand, [0, 2.12, 0], [Math.PI / 2, 0, 0]);
+        const tokens = [
+          addMesh(root, new THREE.SphereGeometry(0.28, 18, 18), P.orange, [-2.35, 2.34, 0.1]),
+          addMesh(root, bevelBox(0.46, 0.46, 0.46, 0.09), P.sky, [-1.85, 2.42, -0.15], [0.4, 0.5, 0.2]),
+          addMesh(root, new THREE.ConeGeometry(0.28, 0.54, 18), P.coral, [-1.4, 2.34, 0.1], [0.2, 0, -0.3]),
+          addMesh(root, bevelBox(0.42, 0.42, 0.42, 0.09), P.sage, [-2.05, 2.26, 0.4], [-0.3, 0.2, 0.4]),
+          addMesh(root, new THREE.CylinderGeometry(0.22, 0.22, 0.44, 6), P.gold, [-1.58, 2.4, -0.35], [0.3, 0.2, 0.3]),
+        ];
+        clayPipe(root, [[-3.55, -0.22, -0.25], [-0.5, -0.35, -0.1], [2.4, -0.52, 0.05]], 0.34, P.orange, true);
+        clayPipe(root, [[-2.75, -1.16, 0.18], [-0.4, -1.28, 0.3], [1.95, -1.42, 0.4]], 0.21, P.sage, false);
+        clayPipe(root, [[-2.75, -1.4, 0.34], [-0.4, -1.52, 0.46], [1.95, -1.66, 0.56]], 0.21, P.moss, false);
+        addMesh(root, new THREE.CylinderGeometry(0.46, 0.46, 0.06, 24), P.charcoal, [0.45, -2.12, 1.35]);
+        const ball = addMesh(root, new THREE.SphereGeometry(0.24, 18, 18), P.orange, [-0.15, -1.9, 1.32]);
+
+        const mag = new THREE.Group();
+        mag.position.set(0.85, -0.45, 1.0);
+        addMesh(mag, new THREE.TorusGeometry(1.06, 0.16, 16, 36), P.cream);
+        addMesh(mag, new THREE.TorusGeometry(0.92, 0.04, 10, 32), P.sand);
+        addMesh(mag, new THREE.CircleGeometry(0.92, 32), P.sky, [0, 0, 0], [0, 0, 0], { glass: true });
+        addMesh(mag, new THREE.CylinderGeometry(0.2, 0.2, 0.18, 14), P.slate, [0, -1.04, 0]);
+        addMesh(mag, new THREE.CylinderGeometry(0.15, 0.19, 1.24, 16), P.sand, [0, -1.68, 0]);
+        root.add(mag);
+
+        [0, 1, 2].forEach((idx) => {
+          addDataCard(root, 3.0, -1.52 + idx * 0.92, -0.25, idx === 1 ? P.orange : P.sage, 2);
+        });
+        addTree(root, 4.35, -0.35, 1.15, P.teal);
+        const u1 = clayPerson(root, { x: -3.25, z: 1.05, shirt: P.sky, hat: "hair", prop: "clip", walk: 0.7, speed: 0.95 });
+        const u2 = clayPerson(root, { x: 2.35, z: 1.2, shirt: P.slate, hat: "hair", prop: "case", flip: true });
+
+        anim = (t) => {
+          funnel.rotation.y = Math.sin(t * 0.9) * 0.12;
+          tokens.forEach((tk, idx) => { tk.position.y = 2.32 + Math.sin(t * 2.4 + idx * 1.1) * 0.13; tk.rotation.y = t * (0.8 + idx * 0.2); });
+          mag.position.x = 0.85 + Math.sin(t * 1.2) * 0.5;
+          mag.rotation.z = Math.sin(t * 1.2) * 0.08;
+          ball.position.x = -0.15 + Math.sin(t * 1.7) * 0.22;
+          u1(t); u2(t);
+        };
+      } else if (name === "Semantic Layer") {
+        // Fluted pedestal + precision seesaw + dual orbital rings with orbiting nodes + stepped bar chart + crest sphere + 2 engineers
+        addMesh(root, new THREE.CylinderGeometry(0.48, 0.82, 1.56, 24), P.teal, [-0.6, -1.4, 0]);
+        addMesh(root, new THREE.TorusGeometry(0.76, 0.08, 10, 24), P.cream, [-0.6, -2.1, 0], [Math.PI / 2, 0, 0]);
+        addMesh(root, new THREE.CylinderGeometry(0.14, 0.14, 0.65, 12), P.gold, [-0.6, -0.62, 0.2], [Math.PI / 2, 0, 0]);
+        const beam = new THREE.Group();
+        beam.position.set(-0.6, -0.62, 0.2);
+        addMesh(beam, bevelBox(4.4, 0.36, 0.52, 0.13), P.sage, [0, 0, 0]);
+        addMesh(beam, bevelBox(0.72, 0.72, 0.72, 0.14), P.sky, [-1.55, 0.56, 0], [0.2, 0.4, 0.1]);
+        addMesh(beam, bevelBox(0.36, 0.36, 0.36, 0.07), P.cream, [-1.25, 0.96, 0.15]);
+        addMesh(beam, new THREE.SphereGeometry(0.42, 22, 22), P.orange, [1.55, 0.56, 0]);
+        root.add(beam);
+
+        const orbRing = addMesh(root, new THREE.TorusGeometry(1.48, 0.11, 14, 42), P.orange, [-0.6, 1.15, -0.35], [0.55, 0.2, 0]);
+        addMesh(orbRing, new THREE.SphereGeometry(0.2, 14, 14), P.sky, [1.48, 0, 0]);
+        addMesh(orbRing, new THREE.SphereGeometry(0.2, 14, 14), P.sage, [-1.48, 0, 0]);
+        const orbRing2 = addMesh(root, new THREE.TorusGeometry(1.08, 0.08, 12, 36), P.teal, [-0.6, 1.15, -0.35], [-0.45, 0.3, 0]);
+        const coreOrb = addMesh(root, new THREE.SphereGeometry(0.56, 26, 26), P.cream, [-0.6, 1.15, -0.35]);
+
+        const stepCols = [P.orange, 0xfb8b38, 0xfca55d, P.peach, P.cream];
+        [0.85, 1.35, 1.85, 2.35, 2.82].forEach((h, i) => {
+          addMesh(root, bevelBox(0.54, h, 0.72, 0.08), stepCols[i], [1.75 + i * 0.56, -2.14 + h / 2, 0.15]);
+        });
+        const topOrb = addMesh(root, new THREE.SphereGeometry(0.28, 20, 20), P.coral, [4.0, 0.96, 0.15]);
+        addTree(root, -4.15, -0.35, 1.1, P.moss);
+        const s1 = clayPerson(root, { x: -2.85, z: 1.2, shirt: P.orange, hat: "hair", prop: "clip", walk: 0.6 });
+        const s2 = clayPerson(root, { x: 1.15, z: 1.25, shirt: P.slate, hat: "hair", prop: "case", flip: true });
+
+        anim = (t) => {
+          beam.rotation.z = Math.sin(t * 1.35) * 0.14;
+          orbRing.rotation.z = t * 0.9;
+          orbRing.rotation.x = 0.55 + Math.sin(t * 0.8) * 0.18;
+          orbRing2.rotation.z = -t * 1.1;
+          coreOrb.position.y = 1.15 + Math.sin(t * 2.0) * 0.1;
+          topOrb.position.y = 0.96 + Math.abs(Math.sin(t * 2.4)) * 0.24;
+          s1(t); s2(t);
+        };
+      } else if (name === "Integration Layer") {
+        // Color-coded pipes + blue loop horn + hub with glass core & antennas + banded warehouse drum + mailbox + 2 engineers
+        clayPipe(root, [[-3.7, 1.35, -0.2], [-2.05, 1.25, 0.25], [-0.55, 0.22, 0.1]], 0.24, P.sky, true);
+        clayPipe(root, [[-3.7, 0.0, 0.25], [-1.95, -0.1, -0.1], [-0.55, 0.0, 0.1]], 0.24, P.orange, true);
+        clayPipe(root, [[-3.7, -1.3, -0.1], [-2.05, -1.1, 0.3], [-0.55, -0.22, 0.1]], 0.24, P.sage, true);
+        clayPipe(root, [[0.55, 0.1, 0.1], [1.4, 1.45, -0.25], [2.25, 0.95, 0.35], [1.65, 0.1, 0.2], [2.85, 0.12, 0.05]], 0.24, P.sky, true);
+
+        const hub = new THREE.Group();
+        hub.position.set(0, 0, 0.1);
+        addMesh(hub, bevelBox(1.52, 1.52, 1.4, 0.22), P.orange);
+        addMesh(hub, new THREE.TorusGeometry(0.46, 0.09, 12, 24), P.cream, [0, 0, 0.72]);
+        addMesh(hub, new THREE.SphereGeometry(0.28, 16, 16), P.sky, [0, 0, 0.74], [0, 0, 0], { glass: true });
+        addMesh(hub, bevelBox(0.7, 0.12, 0.1, 0.03), P.cream, [0, 0.82, 0]);
+        addMesh(hub, new THREE.CylinderGeometry(0.05, 0.05, 0.42, 8), P.slate, [0, 1.02, 0]);
+        addMesh(hub, new THREE.SphereGeometry(0.12, 10, 10), P.coral, [0, 1.25, 0]);
+        root.add(hub);
+
+        const drum = addMesh(root, new THREE.CylinderGeometry(1.18, 1.18, 2.45, 32), P.cream, [3.35, -0.5, 0]);
+        addMesh(drum, new THREE.TorusGeometry(1.19, 0.1, 12, 36), P.slate, [0, 0.65, 0], [Math.PI / 2, 0, 0]);
+        addMesh(drum, new THREE.TorusGeometry(1.19, 0.1, 12, 36), P.slate, [0, 0.0, 0], [Math.PI / 2, 0, 0]);
+        addMesh(drum, new THREE.TorusGeometry(1.19, 0.1, 12, 36), P.slate, [0, -0.65, 0], [Math.PI / 2, 0, 0]);
+        addMesh(drum, new THREE.CylinderGeometry(0.95, 1.18, 0.35, 32), P.sand, [0, 1.38, 0]);
+        addMesh(drum, new THREE.TorusGeometry(0.32, 0.06, 10, 20), P.orange, [0, 1.62, 0], [Math.PI / 2, 0, 0]);
+        [-0.3, 0, 0.3].forEach((bx, bi) => addMesh(drum, new THREE.SphereGeometry(0.09, 10, 10), bi === 1 ? P.sage : P.orange, [bx, 0.32, 1.18]));
+
+        const mail = new THREE.Group();
+        mail.position.set(-1.35, -1.68, 1.25);
+        addMesh(mail, new THREE.CylinderGeometry(0.08, 0.1, 0.46, 10), P.charcoal, [0, -0.26, 0]);
+        addMesh(mail, bevelBox(0.95, 0.56, 0.62, 0.14), P.sky);
+        addMesh(mail, bevelBox(0.16, 0.44, 0.58, 0.04), P.charcoal, [-0.44, 0, 0]);
+        addMesh(mail, bevelBox(0.08, 0.44, 0.08, 0.02), P.coral, [0.15, 0.38, 0.32]);
+        addMesh(mail, bevelBox(0.28, 0.13, 0.08, 0.02), P.coral, [0.05, 0.54, 0.32]);
+        root.add(mail);
+
+        const packet = addMesh(root, new THREE.SphereGeometry(0.24, 18, 18), P.coral, [1.5, 0.25, 0.28]);
+        const packetIn = addMesh(root, new THREE.SphereGeometry(0.22, 16, 16), P.gold, [-2.5, 0, 0.25]);
+        const i1 = clayPerson(root, { x: -2.4, z: 1.25, shirt: P.teal, hat: "helmet", hatCol: P.orange, prop: "tool", walk: 0.65 });
+        const i2 = clayPerson(root, { x: 1.75, z: 1.25, shirt: P.sky, hat: "cap", hatCol: P.cream, prop: "box", flip: true });
+
+        anim = (t) => {
+          hub.rotation.y = Math.sin(t * 1.1) * 0.2;
+          hub.position.y = Math.sin(t * 1.8) * 0.09;
+          const p = (t * 0.85) % 1;
+          packet.position.set(0.55 + p * 2.3, Math.sin(p * Math.PI) * 0.95, 0.2 + Math.sin(p * Math.PI) * 0.22);
+          packetIn.position.set(-3.6 + p * 3.0, Math.sin(p * Math.PI * 2) * 0.15, 0.1);
+          i1(t); i2(t);
+        };
+      } else {
+        // Agentic Understanding Layer: Spinning pinwheel + detailed AI co-pilot with visor, glowing chest bars & arms + dual insight cards + pine tree
+        const turbine = new THREE.Group();
+        turbine.position.set(-2.65, 0.68, -0.5);
+        addMesh(root, new THREE.CylinderGeometry(0.15, 0.24, 2.84, 16), P.teal, [-2.65, -0.74, -0.5]);
+        addMesh(root, new THREE.CylinderGeometry(0.38, 0.44, 0.2, 16), P.charcoal, [-2.65, -2.05, -0.5]);
+        for (let b = 0; b < 4; b++) {
+          const blade = addMesh(turbine, bevelBox(0.42, 1.2, 0.14, 0.07), b % 2 ? P.sky : P.teal, [0, 0, 0]);
+          blade.rotation.z = (b * Math.PI) / 2;
+          blade.position.set(Math.cos((b * Math.PI) / 2 + Math.PI / 2) * 0.62, Math.sin((b * Math.PI) / 2 + Math.PI / 2) * 0.62, 0);
+        }
+        addMesh(turbine, new THREE.SphereGeometry(0.24, 16, 16), P.cream, [0, 0, 0.08]);
+        root.add(turbine);
+
+        const bot = new THREE.Group();
+        bot.position.set(0.2, -0.25, 0.3);
+        addMesh(bot, bevelBox(1.78, 1.48, 1.38, 0.26), P.cream, [0, 0.5, 0]);
+        addMesh(bot, bevelBox(1.38, 0.78, 0.22, 0.14), P.charcoal, [0, 0.52, 0.62]);
+        addMesh(bot, new THREE.CylinderGeometry(0.22, 0.22, 0.18, 14), P.teal, [-0.94, 0.5, 0], [0, 0, Math.PI / 2]);
+        addMesh(bot, new THREE.CylinderGeometry(0.22, 0.22, 0.18, 14), P.teal, [0.94, 0.5, 0], [0, 0, Math.PI / 2]);
+        addMesh(bot, bevelBox(1.18, 1.12, 1.02, 0.2), P.orange, [0, -0.92, 0]);
+        addMesh(bot, bevelBox(0.76, 0.42, 0.16, 0.06), P.charcoal, [0, -0.84, 0.48]);
+        const eqBars = [-0.2, 0, 0.2].map((ex, ei) => addMesh(bot, bevelBox(0.11, 0.22, 0.08, 0.02), ei === 1 ? P.sage : P.sky, [ex, -0.84, 0.56]));
+        const botArmL = addMesh(bot, bevelBox(0.28, 0.72, 0.28, 0.1), P.cream, [-0.92, -0.82, 0.1], [0, 0, 0.2]);
+        const botArmR = addMesh(bot, bevelBox(0.28, 0.72, 0.28, 0.1), P.cream, [0.92, -0.82, 0.1], [0, 0, -0.2]);
+        addMesh(bot, new THREE.SphereGeometry(0.18, 16, 16), P.orange, [-0.36, 0.54, 0.72]);
+        addMesh(bot, new THREE.SphereGeometry(0.18, 16, 16), P.orange, [0.36, 0.54, 0.72]);
+        addMesh(bot, new THREE.CylinderGeometry(0.055, 0.055, 0.58, 10), P.slate, [0, 1.4, 0]);
+        const antOrb = addMesh(bot, new THREE.SphereGeometry(0.24, 18, 18), P.coral, [0, 1.8, 0]);
+        root.add(bot);
+
+        const cardR = new THREE.Group();
+        cardR.position.set(3.08, 0.48, 0.15);
+        addMesh(cardR, bevelBox(1.62, 1.18, 0.36, 0.14), P.peach);
+        addMesh(cardR, bevelBox(1.1, 0.14, 0.08, 0.03), P.cream, [-0.1, 0.36, 0.19]);
+        addMesh(cardR, bevelBox(0.22, 0.36, 0.12, 0.03), P.orange, [-0.42, -0.15, 0.19]);
+        addMesh(cardR, bevelBox(0.22, 0.56, 0.12, 0.03), P.orange, [-0.06, -0.05, 0.19]);
+        addMesh(cardR, bevelBox(0.22, 0.74, 0.12, 0.03), P.coral, [0.3, 0.04, 0.19]);
+        root.add(cardR);
+        addTree(root, -3.85, -0.45, 1.05, P.moss);
+        const a1 = clayPerson(root, { x: -1.7, z: 1.25, shirt: P.sky, hat: "hair", prop: "clip", walk: 0.7 });
+        const a2 = clayPerson(root, { x: 2.35, z: 1.2, shirt: P.teal, hat: "hair", prop: "case", flip: true });
+
+        anim = (t) => {
+          turbine.rotation.z = -t * 1.9;
+          bot.position.y = -0.25 + Math.sin(t * 2.0) * 0.12;
+          bot.rotation.y = Math.sin(t * 1.0) * 0.16;
+          botArmL.rotation.z = 0.2 + Math.sin(t * 2.6) * 0.18;
+          botArmR.rotation.z = -0.2 - Math.sin(t * 2.6) * 0.18;
+          eqBars.forEach((b, i) => { b.scale.y = 0.7 + Math.abs(Math.sin(t * 4 + i * 0.9)) * 0.7; });
+          antOrb.scale.setScalar(1 + Math.sin(t * 4.5) * 0.12);
+          cardR.position.y = 0.48 + Math.cos(t * 2.1) * 0.18;
+          a1(t); a2(t);
+        };
+      }
+
+      const pieces = prepScatter(root);
+      const samples = extractSamples(root, 480);
+      return { root, plinth, pieces, samples, animate: anim };
+    }
+
+    return { makeScene, P };
+  }
+
   function createPixelShowcase({ sectionId, prefix, scenes }) {
     const section = document.getElementById(sectionId);
     const canvas = document.getElementById(`${prefix}-fx`);
@@ -1079,8 +1809,89 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
     const barEl = document.getElementById(`${prefix}-bar`);
     const moreEl = section?.querySelector(".ps-more");
     if (!section || !canvas || !stageEl || !tabsEl) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+
+    let renderer = null;
+    let threeScene = null;
+    let camera = null;
+    let scenePivot = null;
+    let transMesh = null;
+    let keyLight = null;
+    let clay = null;
+    let dioramas = [];
+    let bgCanvas = null;
+    let bgCtx = null;
+    let ctx = null;
+    const THREE_LIB = window.THREE;
+    const FOV = 36;
+    const MAX_TRANS = 540;
+
+    if (THREE_LIB) {
+      try {
+        renderer = new THREE_LIB.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+        renderer.setClearColor(0x000000, 0);
+        renderer.outputEncoding = THREE_LIB.sRGBEncoding;
+        renderer.toneMapping = THREE_LIB.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.06;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE_LIB.PCFSoftShadowMap;
+
+        threeScene = new THREE_LIB.Scene();
+        camera = new THREE_LIB.PerspectiveCamera(FOV, 1, 10, 4500);
+
+        const hemi = new THREE_LIB.HemisphereLight(0xfffaf2, 0x475569, 0.92);
+        keyLight = new THREE_LIB.DirectionalLight(0xfff6ea, 1.02);
+        keyLight.position.set(320, 440, 560);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(1024, 1024);
+        keyLight.shadow.radius = 4;
+        keyLight.shadow.camera.left = -650;
+        keyLight.shadow.camera.right = 650;
+        keyLight.shadow.camera.top = 450;
+        keyLight.shadow.camera.bottom = -450;
+        keyLight.shadow.camera.near = 50;
+        keyLight.shadow.camera.far = 1800;
+        keyLight.shadow.camera.updateProjectionMatrix();
+        const rim = new THREE_LIB.DirectionalLight(0xdbeafe, 0.38);
+        rim.position.set(-340, -140, 260);
+        const front = new THREE_LIB.DirectionalLight(0xffffff, 0.28);
+        front.position.set(0, 60, 420);
+        threeScene.add(hemi, keyLight, rim, front);
+
+        scenePivot = new THREE_LIB.Group();
+        keyLight.target = scenePivot;
+        threeScene.add(scenePivot);
+
+        const transGeo = new THREE_LIB.BoxGeometry(1, 1, 1);
+        const transMat = new THREE_LIB.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, metalness: 0.03 });
+        transMesh = new THREE_LIB.InstancedMesh(transGeo, transMat, MAX_TRANS);
+        transMesh.instanceMatrix.setUsage(THREE_LIB.DynamicDrawUsage);
+        transMesh.frustumCulled = false;
+        threeScene.add(transMesh);
+
+        clay = createClayBuilder(THREE_LIB);
+        dioramas = scenes.map((sc) => {
+          const d = clay.makeScene(sc.name);
+          d.root.visible = false;
+          scenePivot.add(d.root);
+          return d;
+        });
+
+        // Dedicated crisp 2D canvas behind the 3D WebGL canvas for the classic square pixel grid background
+        bgCanvas = document.createElement("canvas");
+        bgCanvas.className = "ps-bg";
+        bgCanvas.setAttribute("aria-hidden", "true");
+        canvas.parentNode.insertBefore(bgCanvas, canvas);
+        bgCtx = bgCanvas.getContext("2d");
+      } catch (_) {
+        renderer = null;
+      }
+    }
+
+    if (!renderer) {
+      ctx = canvas.getContext("2d");
+      if (!ctx) return;
+    }
 
     const N = scenes.length;
     scenes.forEach((s) => {
@@ -1088,9 +1899,29 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
       s.darkPalette = ["#f1f5f9", mix([38, 45, 55], s.color, 0.35), mix([38, 45, 55], s.color, 0.6), mix([38, 45, 55], s.color, 0.9)];
     });
 
-    let W, H, cell, ox, oy, dust = [];
-    let shown = 0, jump = null, pair = null, rest = null;
+    let W = 0, H = 0, cell = 6, ox = 0, oy = 0, stageCx = 0, stageCy = 0, sc3d = 60, dust = [], gridSwirl = [];
+    let shown = 0, jump = null, pair = null, rest = null, transPair = null;
     let textIndex = -1, lastNow = 0, autoLast = 0, onScreen = true;
+    let pointerX = 0, pointerY = 0, smoothPX = 0, smoothPY = 0;
+
+    function makeTransPair(a, b) {
+      const sA = dioramas[a].samples;
+      const sB = dioramas[b].samples;
+      const n = Math.min(MAX_TRANS, Math.max(sA.length, sB.length));
+      const zSpread = Math.max(220, Math.min(W, H) * 0.72);
+      const pts = Array.from({ length: n }, (_, idx) => ({
+        a: sA[idx % sA.length],
+        b: sB[(idx * 7 + 13) % sB.length],
+        sx: (Math.random() - 0.5) * W * 1.05,
+        sy: (Math.random() - 0.5) * H * 1.05,
+        sz: (Math.random() - 0.5) * zSpread,
+        rx: (Math.random() - 0.5) * 6,
+        ry: (Math.random() - 0.5) * 6,
+        rz: (Math.random() - 0.5) * 5,
+        delay: Math.random() * 0.2,
+      }));
+      return { a, b, pts };
+    }
 
     function cellsOf(i, t) {
       G = new Array(COLS * ROWS).fill(-1);
@@ -1148,27 +1979,88 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
     }
 
     function resize() {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
       W = canvas.clientWidth; H = canvas.clientHeight;
-      canvas.width = W * dpr; canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!W || !H) return;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
       const cr = canvas.getBoundingClientRect();
       const sr = stageEl.getBoundingClientRect();
       cell = Math.max(2.5, Math.floor(2 * Math.min(sr.width / COLS, sr.height / ROWS)) / 2);
       ox = (sr.left - cr.left) + (sr.width - COLS * cell) / 2;
       oy = (sr.top - cr.top) + (sr.height - ROWS * cell) / 2;
-      dust = [];
-      for (let y = (oy % cell) - cell; y < H; y += cell) for (let x = (ox % cell) - cell; x < W; x += cell) {
-        const density = Math.pow(clamp(x / W), 3) * 0.75 + 0.02;
-        dust.push(roll({ x, y, density }));
+      stageCx = sr.left - cr.left + sr.width / 2 - W / 2;
+      stageCy = H / 2 - (sr.top - cr.top + sr.height / 2);
+
+      if (renderer && camera) {
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(W, H, false);
+        camera.aspect = W / H;
+        camera.position.set(0, 0, (H / 2) / Math.tan((FOV * Math.PI / 180) / 2));
+        camera.updateProjectionMatrix();
+        scenePivot.position.set(stageCx, stageCy, 0);
+        sc3d = Math.max(42, Math.min(sr.width / 8.8, sr.height / 5.4));
+        scenePivot.scale.setScalar(sc3d);
+        if (keyLight) keyLight.position.set(stageCx + 280, stageCy + 420, 560);
+        if (bgCanvas && bgCtx) {
+          bgCanvas.width = W * dpr;
+          bgCanvas.height = H * dpr;
+          bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      } else if (ctx) {
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      pair = rest = null;
+
+      // Build the classic crisp 2D pixel grid across the full viewport
+      dust = [];
+      for (let y = (oy % cell) - cell; y < H; y += cell) {
+        for (let x = (ox % cell) - cell; x < W; x += cell) {
+          dust.push(roll({ x, y, density: Math.pow(clamp(x / W), 3) * 0.72 + 0.025 }));
+        }
+      }
+      gridSwirl = Array.from({ length: 180 }, () => ({
+        x0: sr.left - cr.left + Math.random() * sr.width,
+        y0: sr.top - cr.top + Math.random() * sr.height,
+        sx: Math.random() * W,
+        sy: Math.random() * H,
+        delay: Math.random() * 0.22,
+        palIdx: 1 + Math.floor(Math.random() * 3),
+      }));
+      pair = rest = transPair = null;
+    }
+
+    const dummy = THREE_LIB ? new THREE_LIB.Object3D() : null;
+    const tmpColor = THREE_LIB ? new THREE_LIB.Color() : null;
+    const colA = THREE_LIB ? new THREE_LIB.Color() : null;
+    const colB = THREE_LIB ? new THREE_LIB.Color() : null;
+
+    function poseDiorama(d, amt, burst, t) {
+      d.root.visible = amt > 0.01;
+      if (!d.root.visible) return;
+      d.pieces.forEach((p) => {
+        p.position.copy(p.userData.basePos);
+        p.rotation.copy(p.userData.baseRot);
+        p.scale.copy(p.userData.baseScale);
+      });
+      d.animate(t);
+      if (amt >= 0.999) return;
+      d.pieces.forEach((p) => {
+        const m = clamp((amt - p.userData.delay) / (1 - p.userData.delay));
+        const e = ease(m);
+        const sBurst = Math.sin(Math.PI * m) * burst;
+        p.position.x += p.userData.scatter.x * (1 - e + sBurst * 0.45);
+        p.position.y += p.userData.scatter.y * (1 - e + sBurst * 0.45);
+        p.position.z += p.userData.scatter.z * (1 - e + sBurst * 0.45);
+        p.rotation.x += p.userData.sRot.x * (1 - e);
+        p.rotation.y += p.userData.sRot.y * (1 - e);
+        p.rotation.z += p.userData.sRot.z * (1 - e);
+        p.scale.multiplyScalar(Math.max(0.001, e));
+      });
     }
 
     function frame(now) {
       requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
-      if (!onScreen) return;
+      if (!onScreen || !W || !H) return;
 
       if (AUTOPLAY && now - autoLast > AUTO_SECONDS * 1000) {
         if (autoLast) goTo((Math.round(shown) + 1) % N);
@@ -1196,9 +2088,98 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
       const size = cell - Math.max(0.8, cell * 0.12);
       const A = scenes[a], B = scenes[b];
       const palA = getPalette(A), palB = getPalette(B);
-      ctx.clearRect(0, 0, W, H);
       const ca = rgbOf(A.color), cb = rgbOf(B.color);
-      ctx.fillStyle = toRgb(ca.map((c, i) => lerp(c, cb[i], k)));
+      const blendRgb = ca.map((c, i) => lerp(c, cb[i], k));
+
+      if (renderer && dummy && tmpColor) {
+        // 1. Render crisp old 2D square pixel grid on bgCtx behind the 3D WebGL stage
+        if (bgCtx) {
+          bgCtx.clearRect(0, 0, W, H);
+          bgCtx.fillStyle = toRgb(blendRgb);
+          for (const d of dust) {
+            if (!reduceMotion && Math.random() < TWINKLE * dt) roll(d);
+            if (!d.a) continue;
+            bgCtx.globalAlpha = d.a;
+            bgCtx.fillRect(d.x, d.y, size, size);
+          }
+          if (k > 0 && k < 1) {
+            for (const q of gridSwirl) {
+              const m = clamp((k - q.delay) / (1 - q.delay));
+              const burst = Math.sin(Math.PI * m);
+              const px = lerp(q.x0, q.sx, burst);
+              const py = lerp(q.y0, q.sy, burst);
+              const gx = Math.round(px / cell) * cell;
+              const gy = Math.round(py / cell) * cell;
+              bgCtx.globalAlpha = burst * 0.55;
+              bgCtx.fillStyle = m < 0.5 ? palA[q.palIdx] : palB[q.palIdx];
+              bgCtx.fillRect(gx, gy, size, size);
+            }
+          }
+          bgCtx.globalAlpha = 1;
+        }
+
+        // 2. Render 3D clay object + 3D scatter particles transparently on top
+        smoothPX = reduceMotion ? 0 : lerp(smoothPX, pointerX, 1 - Math.exp(-dt * 6));
+        smoothPY = reduceMotion ? 0 : lerp(smoothPY, pointerY, 1 - Math.exp(-dt * 6));
+        const sway = reduceMotion ? 0 : Math.sin(now * 0.00075) * 0.03;
+        scenePivot.rotation.set(0.12 + smoothPY * 0.07, -0.18 + sway + smoothPX * 0.12, 0);
+
+        const isDark = document.documentElement.dataset.theme === "dark";
+        const tSec = reduceMotion ? 0 : now / 1000;
+        const shadowOpacity = isDark ? 0.34 : 0.16;
+        dioramas.forEach((d) => { d.plinth.material.opacity = shadowOpacity; });
+
+        if (k === 0 || k === 1) {
+          transPair = null;
+          transMesh.count = 0;
+          const activeIdx = k === 0 ? a : b;
+          dioramas.forEach((d, idx) => poseDiorama(d, idx === activeIdx ? 1 : 0, 0, tSec));
+        } else {
+          if (!transPair || transPair.a !== a || transPair.b !== b) transPair = makeTransPair(a, b);
+          const outAmt = clamp(1 - k / 0.34);
+          const inAmt = clamp((k - 0.66) / 0.34);
+          dioramas.forEach((d, idx) => {
+            if (idx === a) poseDiorama(d, outAmt, 0.75, tSec);
+            else if (idx === b) poseDiorama(d, inAmt, 0.75, tSec);
+            else d.root.visible = false;
+          });
+
+          const cubeSz = Math.max(8, size * 1.45);
+          let tCount = 0;
+          for (let idx = 0; idx < transPair.pts.length && tCount < MAX_TRANS; idx++) {
+            const q = transPair.pts[idx];
+            const m = clamp((k - q.delay) / (1 - q.delay));
+            const e = ease(m);
+            const burst = Math.sin(Math.PI * m);
+            const ax = stageCx + q.a.x * sc3d, ay = stageCy + q.a.y * sc3d, az = q.a.z * sc3d;
+            const bx = stageCx + q.b.x * sc3d, by = stageCy + q.b.y * sc3d, bz = q.b.z * sc3d;
+            const wx = lerp(ax, bx, e) + (q.sx - (ax + bx) * 0.5) * burst;
+            const wy = lerp(ay, by, e) + (q.sy - (ay + by) * 0.5) * burst;
+            const wz = lerp(az, bz, e) + q.sz * burst;
+            const pScale = cubeSz * (0.35 + burst * 0.95);
+            dummy.position.set(wx, wy, wz);
+            dummy.rotation.set(q.rx * burst, q.ry * burst, q.rz * burst);
+            dummy.scale.set(pScale, pScale, pScale);
+            dummy.updateMatrix();
+            transMesh.setMatrixAt(tCount, dummy.matrix);
+            colA.setHex(q.a.col);
+            colB.setHex(q.b.col);
+            tmpColor.copy(colA).lerp(colB, e);
+            transMesh.setColorAt(tCount, tmpColor);
+            tCount++;
+          }
+          transMesh.count = tCount;
+          transMesh.instanceMatrix.needsUpdate = true;
+          if (transMesh.instanceColor) transMesh.instanceColor.needsUpdate = true;
+        }
+
+        renderer.render(threeScene, camera);
+        return;
+      }
+
+      /* 2D Canvas fallback */
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = toRgb(blendRgb);
       for (const d of dust) {
         if (!reduceMotion && Math.random() < TWINKLE * dt) roll(d);
         if (!d.a) continue;
@@ -1229,6 +2210,18 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
         }
       }
       ctx.globalAlpha = 1;
+    }
+
+    if (renderer) {
+      section.addEventListener("pointermove", (e) => {
+        const r = section.getBoundingClientRect();
+        pointerX = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+        pointerY = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+      }, { passive: true });
+      section.addEventListener("pointerleave", () => {
+        pointerX = 0;
+        pointerY = 0;
+      }, { passive: true });
     }
 
     function goTo(i) {

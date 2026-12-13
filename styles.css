@@ -2950,11 +2950,13 @@ html[data-theme="dark"] .site-footer {
   overflow: hidden;
 }
 
+.pixel-showcase .ps-bg,
 .pixel-showcase .ps-fx {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  pointer-events: none;
 }
 
 .pixel-showcase .ps-wrap {
