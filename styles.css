@@ -22,16 +22,16 @@
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --page: #262d37;
-  --surface: #2f3744;
-  --surface-soft: #384150;
+  --page: #070a0f;
+  --surface: #0d121a;
+  --surface-soft: #131a25;
   --ink: #f1f5f9;
-  --ink-muted: #a1aab8;
-  --ink-faint: #788292;
-  --line: rgba(241, 245, 249, .14);
+  --ink-muted: #9aa5b5;
+  --ink-faint: #6c7788;
+  --line: rgba(241, 245, 249, .10);
   --orange: #fa7315;
   --orange-strong: #ff8f3f;
-  --navy: #1d222b;
+  --navy: #040609;
   --card-shadow: none;
 }
 
@@ -1727,7 +1727,7 @@ html[data-theme="dark"] .logo-pill { border-color: #2c2723; background: #151311;
 /* industries: reference grid */
 .ind-section { padding: clamp(72px, 9vw, 130px) 0; background: var(--page); }
 .ind-head { max-width: 760px; margin: 0 auto clamp(36px, 5vw, 64px); text-align: center; }
-.ind-head h2 { margin: 0; font-family: var(--font-display); font-size: clamp(38px, 5.2vw, 72px); font-weight: 700; letter-spacing: -.055em; line-height: 1.04; }
+.ind-head h2 { margin: 0; font-size: clamp(22px, 2.35vw, 36px); font-weight: 400; letter-spacing: -.05em; line-height: 1.08; }
 .ind-head h2 span { color: #a39b93; }
 .ind-head p { max-width: 520px; margin: 20px auto 0; color: var(--ink-muted); font-size: 17px; line-height: 1.6; }
 .ind-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -3176,7 +3176,7 @@ html[data-theme="dark"] .site-footer {
 }
 
 html[data-theme="dark"] .site-header {
-  background: #1c2430;
+  background: #05070b;
 }
 
 .site-header.is-scrolled {
@@ -3501,8 +3501,9 @@ html[data-theme="dark"] .hero-trusted-logo--dark {
 /* Logo strip */
 #main .logo-strip {
   padding: 52px 0;
+  border-top: 0;
   border-bottom: 1px solid var(--section-line);
-  background: var(--surface);
+  background: var(--page);
 }
 
 #main .logo-pill {
@@ -3631,11 +3632,11 @@ html[data-theme="dark"] #main .logo-pill {
   border-top-color: var(--line);
 }
 
-/* Statement band */
+/* Statement band (unified inside #integrations without boundary) */
 #main .fx-statement {
-  padding: clamp(48px, 6vw, 72px) 0;
-  border-bottom: 1px solid var(--section-line);
-  background: var(--page);
+  padding: 0 0 clamp(32px, 4.5vw, 56px);
+  border-bottom: 0;
+  background: transparent;
 }
 
 #main .fx-statement-bg {
@@ -3654,16 +3655,16 @@ html[data-theme="dark"] #main .logo-pill {
   text-decoration: none;
 }
 
-/* Integrations rotating ring */
+/* Integrations rotating ring (main branch capsule + circular badges) */
 #main .int-section,
 html[data-theme="dark"] #main .int-section {
+  padding: clamp(56px, 6vw, 88px) 0 28px;
   border-bottom: 1px solid var(--section-line);
-  background: var(--page);
+  background: radial-gradient(55% 60% at 50% 72%, color-mix(in srgb, var(--orange) 7%, transparent), transparent 70%), var(--page);
   color: var(--ink);
 }
 
 #main .int-copy h2 {
-  font-family: var(--font-display);
   font-size: clamp(34px, 3.6vw, 52px);
   font-weight: 400;
   letter-spacing: -.05em;
@@ -3671,7 +3672,11 @@ html[data-theme="dark"] #main .int-section {
 }
 
 #main .int-copy h2 span {
-  color: var(--ink-faint);
+  color: #a39b93;
+}
+
+html[data-theme="dark"] #main .int-copy h2 span {
+  color: #94a3b8;
 }
 
 #main .int-copy > p:not(.sr-only) {
@@ -3693,29 +3698,125 @@ html[data-theme="dark"] #main .int-section {
 
 #main .int-ring-line {
   color: var(--line);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 14%, #000 32%);
+  mask-image: linear-gradient(to bottom, transparent 14%, #000 32%);
 }
 
 #main .int-pill,
 html[data-theme="dark"] #main .int-pill {
   border-color: var(--line);
-  border-radius: 4px;
-  background: var(--surface);
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--orange) 10%, var(--surface)), color-mix(in srgb, var(--surface) 92%, transparent));
 }
 
-#main .int-pill-brand,
-html[data-theme="dark"] #main .int-pill-brand,
+#main .int-pill-brand {
+  border-color: var(--line);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] #main .int-pill-brand {
+  border-color: rgba(255, 255, 255, .1);
+  border-radius: 50%;
+  background: #05070b;
+  box-shadow: none;
+}
+
 #main .ring-logo,
 html[data-theme="dark"] #main .ring-logo {
   border-color: var(--line);
-  border-radius: 4px;
-  background: var(--surface);
+  border-radius: 50%;
+  background: #ffffff;
   box-shadow: none;
 }
 
 #main .ring-logo.is-active,
 html[data-theme="dark"] #main .ring-logo.is-active {
   border-color: var(--orange);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--orange) 22%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 20%, transparent);
+}
+
+/* Showcase left-rail headings (#industries & #stack) */
+.pixel-showcase .ps-left {
+  position: absolute;
+  top: clamp(72px, 8vh, 88px);
+  bottom: clamp(82px, 11vh, 108px);
+  left: 0;
+  width: min(580px, 41vw);
+  display: flex;
+  flex-direction: column;
+}
+
+.pixel-showcase .ind-head {
+  max-width: none;
+  margin: 0;
+  text-align: left;
+}
+
+.pixel-showcase .ps-kicker.ind-kicker {
+  position: static;
+  margin-bottom: 10px;
+}
+
+.pixel-showcase .ps-kicker.ind-kicker b {
+  margin-left: 0;
+}
+
+.pixel-showcase .ind-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(22px, 2.35vw, 36px);
+  font-weight: 400;
+  letter-spacing: -.05em;
+  line-height: 1.08;
+}
+
+#industries .ind-head h2 {
+  white-space: nowrap;
+}
+
+.pixel-showcase .ind-head h2 span {
+  color: var(--orange);
+}
+
+.pixel-showcase .ind-head p {
+  max-width: 500px;
+  margin: 10px 0 0;
+  color: var(--ink-muted);
+  font-size: clamp(14px, 1.05vw, 16px);
+  line-height: 1.5;
+}
+
+.pixel-showcase .ps-left .ps-copy {
+  position: static;
+  width: auto;
+  margin: auto 0;
+  padding-top: clamp(18px, 3vh, 32px);
+  transform: none;
+}
+
+@media (max-width: 800px) {
+  .pixel-showcase .ps-left {
+    top: 72px;
+    right: 0;
+    bottom: auto;
+    width: auto;
+    gap: 14px;
+  }
+
+  .pixel-showcase .ind-head h2 {
+    font-size: clamp(21px, 5.2vw, 30px);
+  }
+
+  .pixel-showcase .ind-head p {
+    display: none;
+  }
+
+  .pixel-showcase .ps-left .ps-copy {
+    margin: 0;
+    padding-top: 0;
+  }
 }
 
 /* Pixel showcases: shared typography & dividers */
@@ -4194,7 +4295,7 @@ html[data-theme="dark"] .site-footer {
 
   html[data-theme="dark"] .site-header .primary-nav {
     border-bottom-color: var(--line);
-    background: #1c2430;
+    background: #05070b;
     box-shadow: none;
   }
 
@@ -4244,7 +4345,7 @@ html[data-theme="dark"] .site-footer {
 }
 
 html[data-theme="dark"] #main .resources-section .resource-art--one {
-  background: linear-gradient(130deg, #1d222b, #384150);
+  background: linear-gradient(130deg, #040609, #131a25);
 }
 
 html[data-theme="dark"] {
@@ -4328,8 +4429,10 @@ html[data-theme="dark"] {
 }
 
 #main .ds-wrap {
-  width: calc(100% - clamp(28px, 4vw, 64px));
+  width: 100%;
   max-width: none;
+  margin-inline: 0;
+  padding-inline: 0;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -4458,7 +4561,7 @@ html[data-theme="dark"] {
 
 .ds-stage-outer {
   position: relative;
-  margin-inline: auto;
+  margin-inline: 0;
   flex: none;
 }
 
@@ -4820,6 +4923,10 @@ html[data-theme="dark"] .dti-delta-pill {
   .ds-redef-shift,
   .ds-redef-stat {
     animation: none !important;
+  }
+
+  .ds-pkt {
+    display: none;
   }
 }
 

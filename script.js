@@ -10,7 +10,7 @@ function setTheme(theme) {
   const isDark = theme === "dark";
   themeButton.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} theme`);
   themeButton.setAttribute("title", `Switch to ${isDark ? "light" : "dark"} theme`);
-  themeMeta.setAttribute("content", isDark ? "#1c2430" : "#fafafa");
+  themeMeta.setAttribute("content", isDark ? "#05070b" : "#fafafa");
 }
 
 const savedTheme = localStorage.getItem("dti-theme");
@@ -839,7 +839,7 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
   const getPalette = (s) => (document.documentElement.dataset.theme === "dark" ? s.darkPalette : s.lightPalette);
 
   const IND_SCENES = [
-    { name: "Construction", color: "#fa7315",
+    { name: "Construction", color: "#6a45e0",
       lead: "Keep plans, paperwork and site updates in one place, so crews build from the latest version.",
       points: ["Find answers in drawings and specs", "Track approvals before work starts", "Turn site notes into daily reports"],
       draw(t) {
@@ -856,7 +856,7 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
         person(t, 58, { hat: "helmet", prop: "clip", flip: true });
       } },
     /* Hidden for now: Healthcare
-    { name: "Healthcare", color: "#4a4b47",
+    { name: "Healthcare", color: "#d63f86",
       lead: "Give staff more time with patients by handling the forms and follow-ups around each visit.",
       points: ["Prepare intake paperwork", "Send referrals to the right team", "Summarise records before appointments"],
       draw(t) {
@@ -875,7 +875,7 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
         person(t, 18, { hat: "nurse", walk: 6, speed: 0.35 });
       } },
     */
-    { name: "Finance", color: "#d95d07",
+    { name: "Finance", color: "#3b98d4",
       lead: "Close the books faster, with every figure linked back to where it came from.",
       points: ["Match transactions every day", "Explain changes in the numbers", "Draft the monthly report"],
       draw(t) {
@@ -891,8 +891,8 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
         person(t, 1, { prop: "case", walk: 4 });
         person(t, 58, { prop: "case", flip: true });
       } },
-    /* Hidden for now: Legal, Manufacturing
-    { name: "Legal", color: "#686a64",
+    /* Hidden for now: Legal
+    { name: "Legal", color: "#8cc63f",
       lead: "Review contracts against your own rules and see each suggested change with a reason.",
       points: ["Compare clauses with your standards", "Flag risky terms before signing", "Answer policy questions with sources"],
       draw(t) {
@@ -910,7 +910,8 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
         person(t, 21, { prop: "case" });
         person(t, 38, { prop: "clip", flip: true });
       } },
-    { name: "Manufacturing", color: "#e8660c",
+    */
+    { name: "Manufacturing", color: "#5b4bd0",
       lead: "Ask questions about quality, repairs and supply, and get answers from your own factory records.",
       points: ["Trace faults through repair logs", "Draft requests to suppliers", "Watch for changes in quality"],
       draw(t) {
@@ -927,8 +928,7 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
         person(t, 1, { hat: "helmet", prop: "clip" });
         person(t, 55, { hat: "helmet", prop: "tool", walk: 4 });
       } },
-    */
-    { name: "Logistics", color: "#3d3f3c",
+    { name: "Logistics", color: "#4aa8d8",
       lead: "Spot late shipments early and keep customers informed before they need to call.",
       points: ["Sort delivery problems", "Answer order status questions", "Replan routes around delays"],
       draw(t) {
@@ -947,7 +947,7 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
         person(t, 0, { hat: "cap", prop: "box" });
         person(t, 58, { hat: "cap", prop: "clip", flip: true });
       } },
-    { name: "Retail", color: "#fb8a3c",
+    { name: "Retail", color: "#e0569a",
       lead: "Help shoppers and staff with answers that match your products and your store rules.",
       points: ["Handle returns by your policy", "Write product descriptions", "Warn before items run out"],
       draw(t) {
@@ -964,7 +964,7 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
         person(t, 55, { prop: "bag", walk: 3, speed: 0.35, flip: true });
       } },
     /* Hidden for now: Energy
-    { name: "Energy", color: "#786e65",
+    { name: "Energy", color: "#72b530",
       lead: "Plan field work and share clear updates using the data your operations already collect.",
       points: ["Prepare compliance documents", "Schedule crews from work orders", "Update customers during outages"],
       draw(t) {
@@ -1005,7 +1005,7 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
         person(t, 3, { prop: "clip", walk: 4 });
         person(t, 56, { prop: "case", flip: true });
       } },
-    { name: "Semantic Layer", color: "#4a4b47",
+    { name: "Semantic Layer", color: "#6a45e0",
       lead: "Transforms raw data into context-aware knowledge. Every column, metric, and relationship is semantically mapped, making it ready for natural-language querying and intelligent reasoning.",
       points: ["Translates raw columns into plain business terms", "Locks in consistent metric definitions company-wide", "Grounds natural-language questions in verified logic"],
       draw(t) {
@@ -1024,7 +1024,7 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
         person(t, 20, { prop: "clip", walk: 3 });
         person(t, 41, { flip: true });
       } },
-    { name: "Integration Layer", color: "#d95d07",
+    { name: "Integration Layer", color: "#3b98d4",
       lead: "Seamlessly connect to databases, warehouses, APIs, or files. This layer normalizes and synchronizes data pipelines so insights stay consistent across your ecosystem.",
       points: ["Connects warehouses, APIs and spreadsheets in minutes", "Normalizes schemas without brittle manual ETL", "Keeps pipelines synchronized and always fresh"],
       draw(t) {
@@ -1045,7 +1045,7 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
         person(t, 22, { hat: "helmet", prop: "tool", walk: 5 });
         person(t, 44, { prop: "box", flip: true });
       } },
-    { name: "Agentic Understanding Layer", color: "#6e6963",
+    { name: "Agentic Understanding Layer", color: "#78b91e",
       lead: "Your autonomous data co-pilot. Agentic intelligence interprets intent, orchestrates tasks, and adapts to your workflows — ensuring dynamic, contextual decision-making.",
       points: ["Interprets intent and decomposes complex questions", "Orchestrates SQL, charts and alerts automatically", "Adapts continuously to how your teams work"],
       draw(t) {
@@ -1085,7 +1085,7 @@ document.querySelectorAll(".logo-marquee").forEach((mq) => {
     const N = scenes.length;
     scenes.forEach((s) => {
       s.lightPalette = ["#111111", mix([250, 250, 250], s.color, 0.38), mix([250, 250, 250], s.color, 0.6), mix([250, 250, 250], s.color, 0.88)];
-      s.darkPalette = ["#f1f5f9", mix([38, 45, 55], s.color, 0.35), mix([38, 45, 55], s.color, 0.6), mix([38, 45, 55], s.color, 0.9)];
+      s.darkPalette = ["#f1f5f9", mix([7, 10, 15], s.color, 0.35), mix([7, 10, 15], s.color, 0.6), mix([7, 10, 15], s.color, 0.9)];
     });
 
     let W, H, cell, ox, oy, dust = [];
@@ -1481,42 +1481,52 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
     ]);
     outer.before(subbar);
 
-    const scanBeam = h("div", { class: "ds-ab ds-scan", style: "display:none;" });
-    stage.appendChild(scanBeam);
+    function createWireGroup(x1, y1, cx1, cy1, cx2, cy2, x2, y2, dur, delay, extraAttr = {}) {
+      const d = `M${x1} ${y1} C${cx1} ${cy1} ${cx2} ${cy2} ${x2} ${y2}`;
+      const wireCol = "color-mix(in srgb, var(--ink) 20%, transparent)";
+      const portCol = "color-mix(in srgb, var(--ink) 28%, transparent)";
+      return svgEl("g", extraAttr, [
+        svgEl("path", { d, fill: "none", stroke: wireCol, "stroke-width": 1.25 }),
+        svgEl("circle", { cx: x1, cy: y1, r: 3, fill: "var(--page)", stroke: portCol, "stroke-width": 1.2 }),
+        svgEl("circle", { cx: x2, cy: y2, r: 3, fill: "var(--page)", stroke: portCol, "stroke-width": 1.2 }),
+        svgEl("circle", { class: "ds-pkt", r: 2.8, fill: "var(--orange)" }, [
+          svgEl("animateMotion", { path: d, dur: `${dur}s`, begin: `${delay}s`, repeatCount: "indefinite" }),
+        ]),
+      ]);
+    }
 
-    /* Step 0: Sources -> DataToInsights -> Destination Warehouse & Transient Storage -> Mapped Schemas */
-    const connSvg = svgEl("svg", { class: "ds-ab ds-mv", width: 1100, height: 560, viewBox: "0 0 1100 560", style: "left:0;top:0;z-index:1;", "aria-hidden": "true" }, [
-      svgEl("path", { class: "ds-flowl", d: "M234 114 C264 114 264 238 294 238", fill: "none", stroke: "var(--orange)", "stroke-width": 1.6 }),
-      svgEl("path", { class: "ds-flowl", d: "M234 210 C264 210 264 252 294 252", fill: "none", stroke: "var(--orange)", "stroke-width": 1.6 }),
-      svgEl("path", { class: "ds-flowl", d: "M234 306 C264 306 264 266 294 266", fill: "none", stroke: "var(--orange)", "stroke-width": 1.6 }),
-      svgEl("path", { class: "ds-flowl", d: "M234 402 C264 402 264 280 294 280", fill: "none", stroke: "var(--orange)", "stroke-width": 1.6 }),
-      svgEl("path", { class: "ds-flowl", d: "M426 244 C456 244 456 171 486 171", fill: "none", stroke: "var(--orange)", "stroke-width": 1.7 }),
-      svgEl("path", { class: "ds-flowl", d: "M426 274 C456 274 456 354 486 354", fill: "none", stroke: "#3b82f6", "stroke-width": 1.7 }),
-      svgEl("path", { class: "ds-flowl", d: "M732 171 C756 171 756 218 784 218", fill: "none", stroke: "var(--orange)", "stroke-width": 1.6 }),
-      svgEl("path", { class: "ds-flowl", d: "M732 354 C756 354 756 286 784 286", fill: "none", stroke: "#3b82f6", "stroke-width": 1.6 }),
-    ]);
-    const srcCards = [
+    let virtW = 1100;
+    const stepLayer = h("div", { class: "ds-ab", style: "left:0;top:0;width:100%;height:560px;pointer-events:none;" });
+    const scanBeam = h("div", { class: "ds-ab ds-scan", style: "display:none;" });
+    stepLayer.appendChild(scanBeam);
+
+    /* Step 0: 6 Sources -> DataToInsights -> Destination Warehouse & Transient Storage -> Mapped Schemas */
+    const SRC_ITEMS = [
       ["PostgreSQL", "assets/integrations/postgresql.png", "postgres · orders"],
+      ["Snowflake", "assets/integrations/snowflake.png", "wh_prod · retail_sales"],
+      ["Salesforce", "assets/integrations/salesforce.png", "crm · accounts"],
       ["MS SQL Server", "assets/integrations/ms-sql-server.png", "erp · shipments"],
       ["Excel", "assets/integrations/excel.png", "skus_q4.xlsx"],
       ["CSV", "assets/integrations/csv.png", "customers.csv"],
-    ].map(([name, iconSrc, sub], i) => {
-      const card = h("div", { class: "ds-ab ds-mv dti-node", style: `left:24px;top:${80 + i * 96}px;width:210px;height:68px;padding:10px 12px;display:flex;align-items:center;gap:10px;z-index:2;` }, [
-        h("span", { style: "width:34px;height:34px;border:1px solid var(--line);border-radius:7px;background:var(--page);display:grid;place-items:center;flex:none;" }, [
-          h("img", { src: iconSrc, alt: "", width: 19, height: 19, style: "object-fit:contain;" }),
+    ];
+    const connSvg = svgEl("svg", { class: "ds-ab ds-mv", width: 1100, height: 560, viewBox: "0 0 1100 560", style: "left:0;top:0;z-index:1;pointer-events:none;", "aria-hidden": "true" }, []);
+    const srcCards = SRC_ITEMS.map(([name, iconSrc, sub], i) => {
+      const card = h("div", { class: "ds-ab ds-mv dti-node", style: `left:4px;top:${46 + i * 78}px;width:210px;height:50px;padding:5px 9px;display:flex;align-items:center;gap:8px;z-index:2;` }, [
+        h("span", { style: "width:30px;height:30px;border:1px solid var(--line);border-radius:6px;background:var(--page);display:grid;place-items:center;flex:none;" }, [
+          h("img", { src: iconSrc, alt: "", width: 16, height: 16, style: "object-fit:contain;" }),
         ]),
-        h("span", { style: "flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;" }, [
+        h("span", { style: "flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;" }, [
           h("span", { style: "display:flex;align-items:center;justify-content:space-between;gap:6px;" }, [
-            h("strong", { style: "font-size:12.5px;font-weight:600;", text: name }),
+            h("strong", { style: "font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;", text: name }),
             h("span", { class: "dti-badge", style: "background:color-mix(in srgb,#16a34a 14%,transparent);color:#15803d;", text: "Live" }),
           ]),
-          h("span", { class: "ds-mono", style: "font-size:10px;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;", text: sub }),
+          h("span", { class: "ds-mono", style: "font-size:9.5px;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;", text: sub }),
         ]),
       ]);
       stage.appendChild(card);
       return card;
     });
-    const dtiHub = h("div", { class: "ds-ab ds-mv dti-node dti-node--focus", style: "left:294px;top:202px;width:132px;height:114px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:3;text-align:center;" }, [
+    const dtiHub = h("div", { class: "ds-ab ds-mv dti-node dti-node--focus", style: "left:314px;top:216px;width:148px;height:124px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:3;text-align:center;" }, [
       h("span", { style: "width:38px;height:38px;border:1px solid var(--line);border-radius:8px;background:var(--page);display:grid;place-items:center;" }, [
         h("img", { src: "assets/logo-mark.svg", alt: "", width: 22, height: 22 }),
       ]),
@@ -1548,30 +1558,30 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
     btnManaged.addEventListener("click", () => { destMode = "managed"; syncDestCard(); });
     btnOwn.addEventListener("click", () => { destMode = "own"; syncDestCard(); });
 
-    const destCard = h("div", { class: "ds-ab ds-mv dti-node", style: "left:486px;top:88px;width:246px;height:166px;padding:12px 13px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;z-index:3;" }, [
+    const destCard = h("div", { class: "ds-ab ds-mv dti-node", style: "left:522px;top:76px;width:258px;height:184px;padding:14px 15px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;z-index:3;" }, [
       h("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:6px;" }, [
         h("span", { class: "ds-lab", style: "color:var(--ink-faint);font-size:10px;", text: "Destination" }),
         destBadge,
       ]),
-      h("div", { style: "font-size:13px;font-weight:600;color:var(--ink);line-height:1.2;", text: "Destination Warehouse" }),
+      h("div", { style: "font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.2;", text: "Destination Warehouse" }),
       destHint,
       h("div", { style: "display:flex;gap:6px;" }, [btnManaged, btnOwn]),
       destRoute,
     ]);
 
-    const transCard = h("div", { class: "ds-ab ds-mv dti-node", style: "left:486px;top:276px;width:246px;height:152px;padding:12px 13px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;z-index:3;" }, [
+    const transCard = h("div", { class: "ds-ab ds-mv dti-node", style: "left:522px;top:292px;width:258px;height:168px;padding:14px 15px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;z-index:3;" }, [
       h("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:6px;" }, [
         h("span", { class: "ds-lab", style: "color:var(--ink-faint);font-size:10px;", text: "Transient Storage" }),
         h("span", { class: "dti-badge", style: "background:var(--surface-soft);color:var(--ink-muted);border:1px solid var(--line);", text: "Ephemeral" }),
       ]),
-      h("div", { style: "font-size:13px;font-weight:600;color:var(--ink);line-height:1.2;", text: "Transient Data Buffer" }),
+      h("div", { style: "font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.2;", text: "Transient Data Buffer" }),
       h("div", { style: "font-size:11px;line-height:1.4;color:var(--ink-muted);", text: "Encrypted temporary staging holds raw syncs during transforms, then auto-purges." }),
       h("div", { style: "display:flex;gap:6px;flex-wrap:wrap;" }, [
         h("span", { class: "ds-mono", style: "font-size:10px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface-soft);color:var(--ink-muted);", text: "Encrypted buffer" }),
         h("span", { class: "ds-mono", style: "font-size:10px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface-soft);color:var(--ink-muted);", text: "Auto-purge" }),
       ]),
     ]);
-    stage.append(connSvg, dtiHub, destCard, transCard);
+    stage.append(connSvg, dtiHub, destCard, transCard, stepLayer);
 
     /* ER links (matching app blue connectors & cardinality tags) */
     const LK = [
@@ -1581,15 +1591,15 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
     ];
     const erSvg = svgEl("svg", { class: "ds-ab", width: 1100, height: 560, viewBox: "0 0 1100 560", style: "left:0;top:0;z-index:1;", "aria-hidden": "true" }, []);
     const linkEls = LK.map(([d, x1, y1, x2, y2, tx1, ty1, tx2, ty2]) => {
-      const path = svgEl("path", { class: "ds-ln", d, fill: "none", stroke: "#3b82f6", "stroke-width": 1.8, "stroke-dasharray": 700, "stroke-dashoffset": 700, opacity: 0 });
+      const path = svgEl("path", { class: "ds-ln", d, fill: "none", stroke: "#3b82f6", "stroke-width": 1.8, "stroke-dasharray": 1200, "stroke-dashoffset": 1200, opacity: 0 });
       const c1 = svgEl("circle", { class: "ds-ln", cx: x1, cy: y1, r: 4, fill: "var(--surface)", stroke: "#3b82f6", "stroke-width": 1.6, opacity: 0 });
       const c2 = svgEl("circle", { class: "ds-ln", cx: x2, cy: y2, r: 4, fill: "#3b82f6", opacity: 0 });
       const t1 = Object.assign(svgEl("text", { class: "ds-ln", x: tx1, y: ty1, fill: "var(--ink-faint)", "font-family": "var(--font-body)", "font-size": 10, opacity: 0 }), { textContent: "1" });
       const t2 = Object.assign(svgEl("text", { class: "ds-ln", x: tx2, y: ty2, fill: "var(--ink-faint)", "font-family": "var(--font-body)", "font-size": 10, opacity: 0 }), { textContent: "N·100%" });
       erSvg.append(path, c1, c2, t1, t2);
-      return { path, ends: [c1, c2, t1, t2] };
+      return { path, c1, c2, t1, t2, ends: [c1, c2, t1, t2] };
     });
-    stage.appendChild(erSvg);
+    stepLayer.appendChild(erSvg);
 
     /* 4 morphing ER tables with authentic app card chrome (top accent bar + layer badge) */
     const TB = [
@@ -1638,7 +1648,7 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
         iconBox,
         h("span", { style: "display:flex;flex-direction:column;min-width:0;" }, [titleEl, detEl]),
       ]);
-      stage.appendChild(el);
+      stepLayer.appendChild(el);
       return { el, iconBox, titleEl, detEl, title, det, fix, i };
     });
 
@@ -1659,25 +1669,12 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
       ]),
       h("div", { style: "flex:1;display:flex;flex-direction:column;gap:8px;" }, [...qRows.map((r) => r.row), qBadgeEl]),
     ]);
-    stage.appendChild(dqPanel);
+    stepLayer.appendChild(dqPanel);
 
-    /* Clean phase: animated flow lines -> 4 App KPI widgets -> 2 App Segment chart widgets */
-    const feedSvg = svgEl("svg", { class: "ds-ab", width: 1100, height: 560, viewBox: "0 0 1100 560", style: "left:0;top:0;z-index:1;", "aria-hidden": "true" });
-    const feedPaths = [
-      ["M420 150 C420 172 160 168 160 190", false],
-      ["M420 150 L420 190", false],
-      ["M960 98 C960 150 420 140 420 190", false],
-      ["M960 98 C960 150 680 150 680 190", false],
-      ["M420 150 C420 172 940 168 940 190", false],
-      ["M690 98 C690 140 940 150 940 190", false],
-      ["M150 124 C150 220 290 240 290 330", true],
-      ["M150 124 C150 170 810 180 810 330", true],
-    ].map(([d, isSeg]) => {
-      const p = svgEl("path", { class: "ds-flowl ds-ln", d, fill: "none", stroke: "var(--orange)", "stroke-width": 1.5, opacity: 0 });
-      feedSvg.appendChild(p);
-      return { p, isSeg };
-    });
-    stage.appendChild(feedSvg);
+    /* Clean & Ask phase: solid hairline threads + port dots + flowing packets -> KPIs, Segment charts & Ask answer */
+    const feedSvg = svgEl("svg", { class: "ds-ab", width: 1100, height: 560, viewBox: "0 0 1100 560", style: "left:0;top:0;z-index:1;pointer-events:none;", "aria-hidden": "true" });
+    let feedWires = [];
+    stepLayer.appendChild(feedSvg);
 
     const MC = [
       ["TOTAL SALES", "$15.3M", "↗ 4.2%", true, "Sum of order revenue across regions", true],
@@ -1730,7 +1727,7 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
             : null,
         ]),
       ]);
-      stage.appendChild(el);
+      stepLayer.appendChild(el);
       return { el, spkArea, spkLine };
     });
 
@@ -1841,7 +1838,7 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
         h("span", { html: "Top <b>Enterprise (47%)</b>" }),
       ]),
     ]);
-    stage.append(regCard, custCard);
+    stepLayer.append(regCard, custCard);
     const segEls = [
       { card: regCard, rowEls: regRowEls, g: 0 },
       { card: custCard, rowEls: [], g: 1 },
@@ -1856,7 +1853,7 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
         h("div", { style: "display:flex;flex-wrap:wrap;gap:6px;" }, ["orders · order_date", "shipments · ship_date", "ERP · purchase_orders"].map((txt) => h("span", { class: "ds-mono", style: "font-size:11px;padding:3px 8px;border:1px solid var(--ds-teal);border-radius:6px;color:var(--ds-teal);", text: txt }))),
       ]),
     ]);
-    stage.appendChild(askPopup);
+    stepLayer.appendChild(askPopup);
 
     /* Act stage (steps 7-8): Line/Area Chart widget matching uploaded app style + Workflow + Modal */
     const actCurveD = "M44 148 C82 145,112 138,142 138 C168 138,194 146,222 132 C252 118,280 124,310 112 C340 100,364 98,388 84 C418 68,448 48,492 38";
@@ -1871,7 +1868,8 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
       Object.assign(svgEl("text", { x: 482, y: 34, "text-anchor": "end", fill: "var(--ink)", "font-size": 9.5, "font-weight": 600 }), { textContent: "High 5.1d" }),
     ]);
     const actPulse = h("span", { class: "ds-pulse" });
-    const actChart = h("div", { class: "ds-ab ds-mv dti-wgt", style: "left:40px;top:32px;width:520px;height:300px;overflow:hidden;z-index:2;padding:14px 16px 12px;display:flex;flex-direction:column;justify-content:space-between;" }, [
+    const actPulseWrap = h("div", { class: "ds-ab", style: "left:482px;top:91px;width:10px;height:10px;border-radius:999px;background:var(--orange);border:1.5px solid var(--surface);" }, [actPulse]);
+    const actChart = h("div", { class: "ds-ab ds-mv dti-wgt", style: "left:0px;top:32px;width:520px;height:300px;overflow:hidden;z-index:2;padding:14px 16px 12px;display:flex;flex-direction:column;justify-content:space-between;" }, [
       h("div", { class: "dti-wgt-head" }, [
         h("div", {}, [
           h("div", { style: "font-size:12.5px;font-weight:600;color:var(--ink);", text: "Turnaround · North Over Time" }),
@@ -1907,21 +1905,21 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
         h("span", { html: "Low <b>1.8d</b>" }),
         h("span", { html: "Average <b>3.4d</b>" }),
       ]),
-      h("div", { class: "ds-ab", style: "left:482px;top:91px;width:10px;height:10px;border-radius:999px;background:var(--orange);border:1.5px solid var(--surface);" }, [actPulse]),
+      actPulseWrap,
     ]);
-    stage.appendChild(actChart);
+    stepLayer.appendChild(actChart);
 
     const flowEls = [["Trigger", "North turnaround above 4 days", ICONS.clock], ["Condition", "Open POs with SP-3 are late", ICONS.filter], ["Action", "Draft: expedite 3 purchase orders", ICONS.doc]].map(([k, t, icon], i) => {
       const el = h("div", { class: "ds-ab ds-mv ds-mc", style: `left:620px;top:${32 + i * 100}px;width:440px;height:64px;display:flex;align-items:center;gap:12px;padding:0 14px;z-index:2;transition-delay:${(i * 0.14).toFixed(2)}s;` }, [
         h("span", { style: "width:36px;height:36px;border-radius:7px;display:grid;place-items:center;background:var(--surface-soft);color:var(--ink);flex:none;" }, [svgIcon(icon)]),
         h("span", { style: "display:flex;flex-direction:column;" }, [h("span", { class: "ds-lab", style: "color:var(--ink-faint);", text: k }), h("span", { style: "font-size:15px;font-weight:500;", text: t })]),
       ]);
-      stage.appendChild(el);
+      stepLayer.appendChild(el);
       return el;
     });
     const connEls = [0, 1].map((i) => {
       const el = h("div", { class: "ds-ab ds-mv", style: `left:839px;top:${96 + i * 100}px;width:1px;height:36px;background:var(--line);` }, [h("span", { class: "ds-dotv" })]);
-      stage.appendChild(el);
+      stepLayer.appendChild(el);
       return el;
     });
     const fanEls = [["Team chat · #ops-north", "Posted summary with trace and approval", ICONS.chat, 40], ["Email · supplier SP-3", "Expedite request sent for 3 POs", ICONS.mail, 390], ["ERP · purchase_orders", "3 POs updated · priority raised", ICONS.erp, 740]].map(([k, t, icon, tx], i) => {
@@ -1929,7 +1927,7 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
         h("span", { style: "width:36px;height:36px;border-radius:7px;display:grid;place-items:center;background:var(--surface-soft);color:var(--ink);flex:none;" }, [svgIcon(icon)]),
         h("span", { style: "display:flex;flex-direction:column;gap:4px;" }, [h("span", { class: "ds-mono", style: "font-size:11px;color:var(--ink-faint);", text: k }), h("span", { style: "font-size:14px;line-height:20px;", text: t })]),
       ]);
-      stage.appendChild(el);
+      stepLayer.appendChild(el);
       return { el, tx };
     });
 
@@ -1953,18 +1951,275 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
         h("span", { style: "display:flex;align-items:center;gap:8px;flex:1;font-size:13px;" }, [h("span", { class: "ds-mono", style: "color:var(--ink-faint);font-size:11px;", text: t }), l])),
       h("span", { class: "ds-mono", style: "padding:5px 12px;border-radius:999px;border:1px solid color-mix(in srgb,#16a34a 36%,var(--line));color:#15803d;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;", text: "✓ POs expedited" }),
     ]);
-    stage.append(backdrop, modal, auditBar);
+    stage.appendChild(backdrop);
+    stepLayer.append(modal, auditBar);
 
-    const DQ_THRESHOLDS = {
+    let step0Tables = TB.map((t) => [...t.p0]);
+    let step1Tables = TB.map((t) => [...t.p1]);
+    let step4Tables = [0, 279, 558, 880];
+    let step1TableW = 220;
+    let step4TableW = 220;
+    let dqBoxes = DQ.map((d) => [d[3], d[5]]);
+    let dqThresholds = {
       "shipments.ship_date": 220,
       "orders.order_id": 490,
       "orders.unit_price": 545,
       "orders.order_date": 600,
     };
+    let fanHomeX = Math.round(1100 * 0.53);
+
+    function syncStageLayout(w) {
+      /* Step 0: Connect (0 .. w, zero x-padding) */
+      const srcX = 0;
+      const srcW = Math.max(198, Math.min(244, Math.round(w * 0.168)));
+      const hubW = 148;
+      const hubH = 124;
+      const hubX = Math.round(w * 0.275);
+      const hubY = 210;
+      const midX = Math.round(w * 0.455);
+      const midW = Math.max(256, Math.min(340, Math.round(w * 0.24)));
+
+      srcCards.forEach((card, i) => {
+        card.style.left = srcX + "px";
+        card.style.top = (46 + i * 78) + "px";
+        card.style.width = srcW + "px";
+      });
+      dtiHub.style.left = hubX + "px";
+      dtiHub.style.top = hubY + "px";
+      dtiHub.style.width = hubW + "px";
+      dtiHub.style.height = hubH + "px";
+
+      destCard.style.left = midX + "px";
+      destCard.style.width = midW + "px";
+      transCard.style.left = midX + "px";
+      transCard.style.width = midW + "px";
+
+      const rMin = midX + midW + Math.max(36, Math.round((w - (midX + midW) - 224) * 0.14));
+      const rMax = Math.max(rMin + 24, w - 224);
+      const shipX = Math.round(rMin + (rMax - rMin) * 0.18);
+      step0Tables = [
+        [rMin, 152, -3.5],
+        [Math.round(rMin + (rMax - rMin) * 0.62), 62, 2.5],
+        [rMax, 220, -2.5],
+        [shipX, 328, 3.5],
+      ];
+
+      const srcRight = srcX + srcW;
+      const srcSpan = hubX - srcRight;
+      const hubRight = hubX + hubW;
+      const midSpan = midX - hubRight;
+      const midRight = midX + midW;
+
+      const threads = [
+        ...SRC_ITEMS.map((_, i) => [
+          srcRight,
+          46 + i * 78 + 25,
+          Math.round(srcRight + srcSpan * 0.5),
+          hubX,
+          hubY + 22 + i * 16,
+          +(2.4 + (i % 3) * 0.2).toFixed(2),
+          +(i * 0.35).toFixed(2),
+        ]),
+        [hubRight, hubY + 46, Math.round(hubRight + midSpan * 0.5), midX, 168, 2.2, 0.3],
+        [hubRight, hubY + 78, Math.round(hubRight + midSpan * 0.5), midX, 376, 2.4, 0.9],
+        [midRight, 168, Math.round((midRight + rMin) * 0.5), rMin, 224, 2.1, 0.6],
+        [midRight, 376, Math.round((midRight + shipX) * 0.5), shipX, 400, 2.1, 1.2],
+      ];
+
+      connSvg.setAttribute("width", String(w));
+      connSvg.setAttribute("viewBox", `0 0 ${w} 560`);
+      connSvg.replaceChildren(
+        ...threads.map(([x1, y1, mx, x2, y2, dur, delay]) =>
+          createWireGroup(x1, y1, mx, y1, mx, y2, x2, y2, dur, delay)
+        )
+      );
+
+      /* Steps 1-3: Prepare (ER tables + links + DQ checks, flush 0 .. w) */
+      step1TableW = Math.max(220, Math.min(276, Math.round(w * 0.215)));
+      const ordX = Math.round((w - step1TableW) * 0.41);
+      const skuX = w - step1TableW;
+      step1Tables = [
+        [0, 60],
+        [ordX, 60],
+        [skuX, 60],
+        [0, 300],
+      ];
+      erSvg.setAttribute("width", String(w));
+      erSvg.setAttribute("viewBox", `0 0 ${w} 560`);
+      const erSpecs = [
+        [
+          `M${step1TableW} 109 C${Math.round((step1TableW + ordX) / 2)} 109 ${Math.round((step1TableW + ordX) / 2)} 135 ${ordX} 135`,
+          step1TableW, 109, ordX, 135, step1TableW + 6, 102, ordX - 16, 128,
+        ],
+        [
+          `M${skuX} 109 C${Math.round((skuX + ordX + step1TableW) / 2)} 109 ${Math.round((skuX + ordX + step1TableW) / 2)} 161 ${ordX + step1TableW} 161`,
+          skuX, 109, ordX + step1TableW, 161, skuX - 14, 102, ordX + step1TableW + 6, 154,
+        ],
+        [
+          `M${ordX} 109 C${Math.round(ordX * 0.55)} 109 ${Math.round(step1TableW + (ordX - step1TableW) * 0.45)} 375 ${step1TableW} 375`,
+          ordX, 109, step1TableW, 375, ordX - 16, 102, step1TableW + 6, 368,
+        ],
+      ];
+      erSpecs.forEach(([d, x1, y1, x2, y2, tx1, ty1, tx2, ty2], idx) => {
+        const ln = linkEls[idx];
+        ln.path.setAttribute("d", d);
+        ln.c1.setAttribute("cx", String(x1));
+        ln.c1.setAttribute("cy", String(y1));
+        ln.c2.setAttribute("cx", String(x2));
+        ln.c2.setAttribute("cy", String(y2));
+        ln.t1.setAttribute("x", String(tx1));
+        ln.t1.setAttribute("y", String(ty1));
+        ln.t2.setAttribute("x", String(tx2));
+        ln.t2.setAttribute("y", String(ty2));
+      });
+
+      const dqPopW = Math.min(290, Math.max(250, Math.round(w * 0.22)));
+      dqBoxes = [
+        [ordX, Math.max(220, step1TableW)],
+        [ordX + step1TableW + 18, dqPopW],
+        [ordX + step1TableW + 18, dqPopW],
+        [step1TableW + 18, Math.min(270, Math.max(230, ordX - step1TableW - 24))],
+      ];
+      dqEls.forEach((p, idx) => {
+        p.el.style.left = dqBoxes[idx][0] + "px";
+        p.el.style.width = dqBoxes[idx][1] + "px";
+      });
+      const dqPanelW = Math.round(Math.min(440, Math.max(370, w * 0.34)));
+      dqPanel.style.left = (w - dqPanelW) + "px";
+      dqPanel.style.width = dqPanelW + "px";
+      dqThresholds = {
+        "shipments.ship_date": Math.round(step1TableW * 0.85),
+        "orders.order_id": Math.round(ordX + step1TableW * 0.32),
+        "orders.unit_price": Math.round(ordX + step1TableW * 0.57),
+        "orders.order_date": Math.round(ordX + step1TableW * 0.82),
+      };
+
+      /* Steps 4-6: Clean & Ask (Gold tables, KPIs, Charts & Ask card flush 0 .. w) */
+      const g4 = 16;
+      step4TableW = Math.floor((w - 3 * g4) / 4);
+      step4Tables = [0, step4TableW + g4, (step4TableW + g4) * 2, w - step4TableW];
+      const kpiW = step4TableW;
+      const kpiX = step4Tables;
+      mCardEls.forEach(({ el }, i) => {
+        el.style.left = kpiX[i] + "px";
+        el.style.width = kpiW + "px";
+      });
+
+      const segW = Math.floor((w - g4) / 2);
+      regCard.style.left = "0px";
+      regCard.style.width = segW + "px";
+      custCard.style.left = (w - segW) + "px";
+      custCard.style.width = segW + "px";
+
+      const askX = Math.max(segW + 40, Math.round(w * 0.54));
+      const askW = w - askX;
+      askPopup.style.left = askX + "px";
+      askPopup.style.width = askW + "px";
+
+      const tCenters = step4Tables.map((x) => Math.round(x + step4TableW / 2));
+      const kCenters = kpiX.map((x) => Math.round(x + kpiW / 2));
+      const gap1X = Math.round((kpiX[0] + kpiW + kpiX[1]) / 2);
+      const gap2X = Math.round((kpiX[2] + kpiW + kpiX[3]) / 2);
+
+      const feedSpecs = [
+        [tCenters[1] - 10, 152, tCenters[1] - 10, 168, kCenters[0], 162, kCenters[0], 180, 2.4, 0, "kpi", true],
+        [tCenters[1] + 2, 152, tCenters[1] + 2, 166, kCenters[1] - 8, 166, kCenters[1] - 8, 180, 1.8, 0.35, "kpi", true],
+        [tCenters[3] - 10, 100, tCenters[3] - 10, 148, kCenters[1] + 12, 144, kCenters[1] + 12, 180, 2.7, 0.65, "kpi", true],
+        [tCenters[3] + 4, 100, tCenters[3] + 4, 144, kCenters[2], 138, kCenters[2], 180, 2.3, 0.25, "kpi", false],
+        [tCenters[1] + 14, 152, tCenters[1] + 14, 168, kCenters[3] - 12, 150, kCenters[3] - 12, 180, 2.6, 0.9, "kpi", false],
+        [tCenters[2], 100, tCenters[2], 142, kCenters[3] + 12, 140, kCenters[3] + 12, 180, 2.3, 0.5, "kpi", false],
+        [tCenters[0] - 6, 126, gap1X, 132, gap1X, 190, gap1X, 318, 2.5, 0.2, "seg", true],
+        [tCenters[0] + 12, 126, Math.round(w * 0.38), 158, gap2X, 152, gap2X, 318, 2.9, 0.75, "seg", false],
+        [kpiX[1] + kpiW, 241, Math.round((kpiX[1] + kpiW + askX) / 2), 241, Math.round((kpiX[1] + kpiW + askX) / 2), 276, askX, 276, 1.9, 0.15, "ask", true],
+        [segW, 392, Math.round((segW + askX) / 2), 392, Math.round((segW + askX) / 2), 316, askX, 316, 2.1, 0.65, "ask", true],
+      ];
+      feedSvg.setAttribute("width", String(w));
+      feedSvg.setAttribute("viewBox", `0 0 ${w} 560`);
+      feedWires = feedSpecs.map(([x1, y1, cx1, cy1, cx2, cy2, x2, y2, dur, delay, group, ask]) => {
+        const g = createWireGroup(x1, y1, cx1, cy1, cx2, cy2, x2, y2, dur, delay, { class: "ds-mv", opacity: 0 });
+        return { g, group, ask };
+      });
+      feedSvg.replaceChildren(...feedWires.map((f) => f.g));
+
+      /* Steps 7-8: Act (Chart, Workflow, Outcome fan & Audit bar flush 0 .. w) */
+      const actW = Math.round((w - 28) * 0.49);
+      const flowX = actW + 28;
+      const flowW = w - flowX;
+      fanHomeX = Math.round(flowX + flowW * 0.15);
+
+      actChart.style.left = "0px";
+      actChart.style.width = actW + "px";
+      const svgBoxW = actW - 32;
+      const sSvg = Math.min(1, svgBoxW / 510);
+      const offX = Math.max(0, (svgBoxW - 510 * sSvg) / 2);
+      actPulseWrap.style.left = Math.round(16 + offX + 492 * sSvg - 5) + "px";
+
+      flowEls.forEach((el) => {
+        el.style.left = flowX + "px";
+        el.style.width = flowW + "px";
+      });
+      connEls.forEach((el) => {
+        el.style.left = Math.round(flowX + flowW / 2) + "px";
+      });
+
+      const fanW = Math.floor((w - 32) / 3);
+      const fanXs = [0, fanW + 16, w - fanW];
+      fanEls.forEach((f, i) => {
+        f.tx = fanXs[i];
+        f.el.style.width = fanW + "px";
+      });
+
+      modal.style.left = Math.round((w - 440) / 2) + "px";
+      auditBar.style.left = "0px";
+      auditBar.style.width = w + "px";
+    }
+
+    function applyTablePositions() {
+      tableEls.forEach(({ wrap, spec }, i) => {
+        let x, y, tw, tf, o = "1";
+        if (s === 0) {
+          const p0 = step0Tables[i] || spec.p0;
+          x = p0[0]; y = p0[1]; tw = 220; tf = `rotate(${p0[2]}deg)`;
+        }
+        else if (s <= 3) {
+          const p1 = step1Tables[i] || spec.p1;
+          x = p1[0]; y = p1[1]; tw = step1TableW; tf = "none";
+        }
+        else if (s <= 6) {
+          x = step4Tables[i]; y = 36; tw = step4TableW; tf = "none"; o = s === 6 ? "0.45" : "1";
+        }
+        else {
+          x = step4Tables[i]; y = 20; tw = step4TableW; tf = "scale(.9)"; o = "0";
+        }
+        wrap.style.left = x + "px";
+        wrap.style.top = y + "px";
+        wrap.style.width = tw + "px";
+        wrap.style.transform = tf;
+        wrap.style.opacity = o;
+      });
+    }
+
+    function syncFeedOpacity() {
+      const F4 = s === 4 || s === 5 || s === 6;
+      const F5 = s === 5 || s === 6;
+      feedWires.forEach(({ g, group, ask }) => {
+        const show = group === "ask" ? s === 6 : group === "seg" ? F5 : F4;
+        g.setAttribute("opacity", show ? (s === 6 && !ask ? "0.22" : "1") : "0");
+      });
+    }
+
+    function syncActFanPositions() {
+      fanEls.forEach(({ el, tx }) => {
+        el.style.left = (s === 8 ? tx : fanHomeX) + "px";
+        el.style.top = (s === 8 ? 360 : 240) + "px";
+        el.style.opacity = s === 8 ? "1" : "0";
+        el.style.transform = `scale(${s === 8 ? 1 : 0.5})`;
+      });
+    }
 
     function syncPrepareScan(pos) {
       const scanT = reduceMotion ? (s >= 3 ? 1 : 0.5) : Math.min(1, Math.max(0, (pos - 2.0) / 1.75));
-      const scanX = scanT * 1098;
+      const scanX = scanT * (virtW - 2);
       const dqOn = s === 2 || s === 3;
       const allFixed = scanT >= 0.92;
 
@@ -1984,7 +2239,7 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
         fieldEls.forEach(({ row, label, iconHolder, key }) => {
           const isF = FLAGGED.has(key) && dqOn;
           if (!isF) return;
-          const fixed = scanX >= (DQ_THRESHOLDS[key] || 550);
+          const fixed = scanX >= (dqThresholds[key] || Math.round(virtW * 0.5));
           row.style.background = fixed ? "color-mix(in srgb,#16a34a 10%,transparent)" : "color-mix(in srgb,var(--ds-amber) 12%,transparent)";
           label.style.color = fixed ? "#15803d" : "var(--ds-amber)";
           iconHolder.style.opacity = "1";
@@ -1994,7 +2249,8 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
       });
 
       dqEls.forEach((p, idx) => {
-        const triggerX = DQ[idx][3] + DQ[idx][5] * 0.45 + idx * 14;
+        const box = dqBoxes[idx] || [DQ[idx][3], DQ[idx][5]];
+        const triggerX = box[0] + box[1] * 0.45 + idx * 14;
         const fixed = scanX >= triggerX;
         p.el.style.borderColor = fixed ? "color-mix(in srgb,#16a34a 36%,var(--line))" : "color-mix(in srgb,var(--ds-amber) 36%,var(--line))";
         p.iconBox.style.background = fixed ? "#16a34a" : "var(--ds-amber)";
@@ -2062,22 +2318,14 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
       /* ER links */
       const lv = s >= 1 && s <= 3;
       linkEls.forEach(({ path, ends }) => {
-        path.setAttribute("stroke-dashoffset", lv ? "0" : "700");
+        path.setAttribute("stroke-dashoffset", lv ? "0" : "1200");
         path.setAttribute("opacity", lv ? "1" : "0");
         ends.forEach((e) => e.setAttribute("opacity", lv ? "1" : "0"));
       });
 
       /* 4 tables with app layer accents (SOURCE -> SILVER -> GOLD) */
-      tableEls.forEach(({ wrap, layerBadge, spec, fieldEls }, i) => {
-        let x, y, tf, o = "1";
-        if (s === 0) { x = spec.p0[0]; y = spec.p0[1]; tf = `rotate(${spec.p0[2]}deg)`; }
-        else if (s <= 3) { x = spec.p1[0]; y = spec.p1[1]; tf = "none"; }
-        else if (s <= 6) { x = [40, 310, 580, 850][i]; y = 36; tf = "none"; o = s === 6 ? "0.45" : "1"; }
-        else { x = [40, 310, 580, 850][i]; y = 20; tf = "scale(.9)"; o = "0"; }
-        wrap.style.left = x + "px";
-        wrap.style.top = y + "px";
-        wrap.style.transform = tf;
-        wrap.style.opacity = o;
+      applyTablePositions();
+      tableEls.forEach(({ wrap, layerBadge, fieldEls }) => {
         wrap.style.borderColor = "var(--line)";
         wrap.style.borderTopColor = "var(--line)";
         layerBadge.className = "dti-badge " + (s === 0 ? "dti-badge--src" : s >= 4 ? "dti-badge--gld" : "dti-badge--slv");
@@ -2117,9 +2365,7 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
       /* Clean feeds, metrics, segments, Ask popup */
       const F4 = s === 4 || s === 5 || s === 6;
       const F5 = s === 5 || s === 6;
-      feedPaths.forEach(({ p, isSeg }) => {
-        p.setAttribute("opacity", (isSeg ? F5 : F4) ? "0.85" : "0");
-      });
+      syncFeedOpacity();
       mCardEls.forEach(({ el, spkArea, spkLine }, i) => {
         el.style.opacity = F4 ? (s === 6 && i >= 2 ? "0.3" : "1") : "0";
         el.style.transform = `translateY(${F4 ? 0 : 18}px)`;
@@ -2168,12 +2414,7 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
         el.style.transform = `translateX(${av ? 0 : 30}px)`;
       });
       connEls.forEach((el) => { el.style.opacity = av ? "1" : "0"; });
-      fanEls.forEach(({ el, tx }) => {
-        el.style.left = (s === 8 ? tx : 680) + "px";
-        el.style.top = (s === 8 ? 360 : 240) + "px";
-        el.style.opacity = s === 8 ? "1" : "0";
-        el.style.transform = `scale(${s === 8 ? 1 : 0.5})`;
-      });
+      syncActFanPositions();
       backdrop.style.opacity = s === 7 ? "1" : "0";
       modal.style.opacity = s === 7 ? "1" : "0";
       modal.style.pointerEvents = s === 7 ? "auto" : "none";
@@ -2187,14 +2428,20 @@ window.addEventListener("load", () => { [300, 1200].forEach((t) => setTimeout(()
     function layout() {
       const wrap = storySec.querySelector(".ds-wrap");
       const head = storySec.querySelector(".ds-head");
-      const availW = wrap ? wrap.clientWidth : window.innerWidth - 48;
+      const availW = wrap ? wrap.clientWidth : window.innerWidth;
       const pinPad = parseFloat(getComputedStyle(pin).paddingTop) + parseFloat(getComputedStyle(pin).paddingBottom);
       const headH = (head ? head.offsetHeight : 84) + (subbar ? subbar.offsetHeight + 8 : 0);
       const availH = Math.max(240, pin.clientHeight - pinPad - headH - 12);
       sc = Math.max(0.28, Math.min(availW / 1100, availH / 560, 1.55));
-      outer.style.width = Math.round(1100 * sc) + "px";
+      virtW = Math.max(1100, Math.round(availW / sc));
+      outer.style.width = Math.round(virtW * sc) + "px";
       outer.style.height = Math.round(560 * sc) + "px";
+      stage.style.width = virtW + "px";
       stage.style.transform = `scale(${sc})`;
+      syncStageLayout(virtW);
+      syncFeedOpacity();
+      syncActFanPositions();
+      applyTablePositions();
     }
 
     function measure() {
